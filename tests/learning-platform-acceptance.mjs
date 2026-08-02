@@ -6,11 +6,43 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8");
 
+const html = read("app/index.html");
 const data = read("app/data.js");
 const app = read("app/app.js");
 const store = read("app/store.js");
-const { courses, quizzes, seedJobs } = await import("../app/data.js");
-const { getLearningUnits } = await import("../app/store.js");
+const { courses, quizzes, seedJobs, seedState } = await import("../app/data.js");
+const { createStore, getLearningUnits, getRecentCourses } = await import("../app/store.js");
+
+assert.match(html, /赛博学习/);
+assert.doesNotMatch(html, /要点式学习/);
+assert.match(app, /赛博学习/);
+assert.doesNotMatch(app, /要点式学习/);
+
+const seededRecentCourses = getRecentCourses(seedState);
+assert.deepEqual(
+  seededRecentCourses.map((course) => course.id),
+  ["pi-course-v0.1", "cisa-audit-foundation"],
+  "首页初始学习记录必须只展示实际学习过的 Pi Agent 与 CISA 内容"
+);
+assert.equal(seededRecentCourses.every((course) => seedState.progress[course.id]?.lastOpenedAt), true, "最近学习必须由有效的最近打开时间推导");
+
+const legacyState = {
+  ...seedState,
+  selectedCourseId: "http-basic",
+  progress: {
+    ...seedState.progress,
+    "http-basic": {
+      courseId: "http-basic",
+      status: "reading",
+      completionRate: 0.46,
+      lastOpenedAt: "2026-08-01T08:30:00.000Z"
+    }
+  }
+};
+globalThis.window = { localStorage: { getItem: () => JSON.stringify(legacyState), setItem: () => {} } };
+const migratedState = createStore().getState();
+assert.equal(migratedState.progress["http-basic"], undefined, "旧的演示学习记录不能继续伪装成最近学习");
+assert.equal(migratedState.selectedCourseId, "pi-course-v0.1", "旧的默认课程应迁移到实际学习课程");
 
 const cisaCourse = courses.find((course) => course.id === "cisa-audit-foundation");
 assert.ok(cisaCourse, "CISA 课程必须可被运行时数据读取");

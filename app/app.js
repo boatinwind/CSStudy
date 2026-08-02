@@ -134,7 +134,7 @@ function renderHome() {
     : `<div class="home-empty"><p>还没有学习记录。去内容库选择一门课程，开始第一段阅读。</p><button class="text-button" data-route="library">进入内容库　→</button></div>`;
 
   return `<section class="screen" id="screen-home">
-    <div class="home-intro"><div><div class="eyebrow">要点式学习</div><h1>学习首页</h1></div></div>
+    <div class="home-intro"><div><div class="eyebrow">赛博学习</div><h1>学习首页</h1></div></div>
     <section class="home-section" aria-labelledby="recent-title">
       <div class="section-head"><h2 id="recent-title">最近学习</h2><button class="text-button" data-route="library">查看全部内容　→</button></div>
       <div class="recent-list">

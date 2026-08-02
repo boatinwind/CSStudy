@@ -875,36 +875,27 @@ export const seedJobs = [
 export const seedState = {
   schemaVersion: 1,
   learner: { id: "learner-1", displayName: "林默", domain: "计算机网络" },
-  selectedCourseId: "http-basic",
+  selectedCourseId: "pi-course-v0.1",
   customCourses: [],
   courseOverrides: {},
   progress: {
-    "http-basic": {
-      courseId: "http-basic",
-      sectionId: "http-request",
+    "pi-course-v0.1": {
+      courseId: "pi-course-v0.1",
+      sectionId: "pi-ch01-u01",
       status: "reading",
-      completionRate: 0.46,
+      completionRate: 0.28,
       completedSectionIds: [],
-      lastPosition: "definition-box",
-      lastOpenedAt: "2026-08-01T08:30:00.000Z"
+      lastPosition: "section-start",
+      lastOpenedAt: "2026-08-02T09:10:00.000Z"
     },
-    "probability-intuition": {
-      courseId: "probability-intuition",
-      sectionId: "probability-uncertainty",
+    "cisa-audit-foundation": {
+      courseId: "cisa-audit-foundation",
+      sectionId: "cisa-charter",
       status: "paused",
-      completionRate: 0.2,
+      completionRate: 0.12,
       completedSectionIds: [],
-      lastPosition: "lead",
-      lastOpenedAt: "2026-07-31T18:00:00.000Z"
-    },
-    "design-visibility": {
-      courseId: "design-visibility",
-      sectionId: "design-summary",
-      status: "completed",
-      completionRate: 1,
-      completedSectionIds: ["design-first-look", "design-hierarchy", "design-rhythm", "design-structure", "design-summary"],
-      lastPosition: "summary",
-      lastOpenedAt: "2026-07-28T14:00:00.000Z"
+      lastPosition: "article-lead",
+      lastOpenedAt: "2026-08-01T20:30:00.000Z"
     }
   },
   attempts: [],

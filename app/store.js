@@ -5,17 +5,32 @@ const STORAGE_KEY = `${APP_VERSION}:state`;
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
 const validStatuses = new Set(["draft", "processing", "review", "approved", "published", "failed", "archived"]);
+const legacySeedCourseIds = new Set(["http-basic", "probability-intuition", "design-visibility"]);
+
+function migrateProgress(candidateProgress, baseProgress) {
+  const progress = { ...baseProgress, ...(candidateProgress || {}) };
+  for (const courseId of legacySeedCourseIds) {
+    const legacyRecord = candidateProgress?.[courseId];
+    if (legacyRecord && !legacyRecord.learnerId) delete progress[courseId];
+  }
+  return progress;
+}
 
 function normalizeState(candidate) {
   const base = clone(seedState);
   if (!candidate || candidate.schemaVersion !== base.schemaVersion) return base;
+  const progress = migrateProgress(candidate.progress, base.progress);
+  const selectedCourseId = legacySeedCourseIds.has(candidate.selectedCourseId) && !candidate.progress?.[candidate.selectedCourseId]?.learnerId
+    ? base.selectedCourseId
+    : candidate.selectedCourseId;
   const next = {
     ...base,
     ...candidate,
+    selectedCourseId,
     learner: { ...base.learner, ...(candidate.learner || {}) },
     customCourses: Array.isArray(candidate.customCourses) ? candidate.customCourses : base.customCourses,
     courseOverrides: { ...base.courseOverrides, ...(candidate.courseOverrides || {}) },
-    progress: { ...base.progress, ...(candidate.progress || {}) },
+    progress,
     attempts: Array.isArray(candidate.attempts) ? candidate.attempts : base.attempts,
     jobs: Array.isArray(candidate.jobs) ? candidate.jobs : base.jobs,
     notices: Array.isArray(candidate.notices) ? candidate.notices : base.notices
@@ -125,7 +140,7 @@ export function allPublishedCourses(state) {
 export function getRecentCourses(state) {
   const published = allPublishedCourses(state);
   return published
-    .filter((course) => state.progress[course.id])
+    .filter((course) => state.progress[course.id]?.lastOpenedAt)
     .sort((a, b) => new Date(state.progress[b.id].lastOpenedAt) - new Date(state.progress[a.id].lastOpenedAt));
 }
 

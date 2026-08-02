@@ -14,6 +14,11 @@ const css = read("app/styles.css");
 const prd = read("docs/learning-platform-v1/01-prd.md");
 const typographyBaseline = read("docs/design/typography-baseline.md");
 
+assert.match(html, /赛博学习/);
+assert.doesNotMatch(html, /要点式学习/);
+assert.match(app, /赛博学习/);
+assert.doesNotMatch(app, /要点式学习/);
+
 assert.equal((html.match(/data-route="/g) || []).length, 3, "一级导航必须只有三个入口");
 assert.match(html, /data-route="home"/);
 assert.match(html, /data-route="library"/);
