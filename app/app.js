@@ -106,8 +106,6 @@ function renderShell(route) {
   const activeRoute = route.name === "reader" || route.name === "quiz" ? "home" : route.name;
   document.querySelectorAll("[data-route]").forEach((button) => button.classList.toggle("active", button.dataset.route === activeRoute));
   crumbLabel.textContent = routeLabels[route.name] || routeLabels.home;
-  document.getElementById("profile-name").textContent = store.getState().learner.displayName;
-  document.getElementById("profile-domain").textContent = store.getState().learner.domain;
 }
 
 function render() {
@@ -136,7 +134,7 @@ function renderHome() {
     : `<div class="home-empty"><p>还没有学习记录。去内容库选择一门课程，开始第一段阅读。</p><button class="text-button" data-route="library">进入内容库　→</button></div>`;
 
   return `<section class="screen" id="screen-home">
-    <div class="home-intro"><div><div class="eyebrow">Study / Field</div><h1>学习首页</h1></div></div>
+    <div class="home-intro"><div><div class="eyebrow">要点式学习</div><h1>学习首页</h1></div></div>
     <section class="home-section" aria-labelledby="recent-title">
       <div class="section-head"><h2 id="recent-title">最近学习</h2><button class="text-button" data-route="library">查看全部内容　→</button></div>
       <div class="recent-list">
@@ -597,7 +595,6 @@ function handleClick(event) {
   const action = event.target.closest("[data-action]");
   if (!action) return;
   const name = action.dataset.action;
-  if (name === "profile") { showToast("这是当前学习者资料：林默 · 单用户原型数据。"); return; }
   if (name === "filter") { activeFilter = action.dataset.filter; render(); return; }
   if (name === "select-course") { store.update((state) => ({ ...state, selectedCourseId: action.dataset.courseId })); return; }
   if (name === "open-course" || name === "open-recent") { openCourse(action.dataset.courseId); return; }
