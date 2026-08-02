@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8");
+
+const html = read("app/index.html");
+const app = read("app/app.js");
+const data = read("app/data.js");
+const store = read("app/store.js");
+const css = read("app/styles.css");
+const prd = read("docs/learning-platform-v1/01-prd.md");
+const typographyBaseline = read("docs/design/typography-baseline.md");
+
+assert.equal((html.match(/data-route="/g) || []).length, 3, "一级导航必须只有三个入口");
+assert.match(html, /data-route="home"/);
+assert.match(html, /data-route="library"/);
+assert.match(html, /data-route="admin"/);
+assert.equal((html.match(/class="nav-button"/g) || []).length, 3, "主导航按钮必须只有三个");
+assert.doesNotMatch(html, /AI 已隐身|今日重点|连续学习|排行榜/);
+assert.match(app, /data-action="select-course"/);
+assert.match(app, /data-action="open-section"/);
+assert.match(app, /data-action="start-quiz"/);
+assert.match(app, /data-action="publish-job"/);
+assert.match(store, /localStorage/);
+assert.doesNotMatch(app, /预生成内容 · 无实时调用/);
+assert.doesNotMatch(app, /CURRENT CONCEPT|THE CORE IDEA|AN EXAMPLE|KEY POINTS|COMMON MISUNDERSTANDING/);
+assert.doesNotMatch(app, /data-action="aid"/);
+assert.doesNotMatch(app, /concept-tags|concept-tag/);
+assert.doesNotMatch(app, /读到这里了吗|完成后，首页会保留这次阅读位置/);
+assert.doesNotMatch(app, /理解检查 · \$\{escapeHtml\(quiz\.title\.split\("·"\)\[0\]\)\}|确认你真的理解了/);
+assert.doesNotMatch(app, /常见误区：/);
+assert.doesNotMatch(app, /关联知识：/);
+assert.match(app, /reader-next/);
+assert.doesNotMatch(app, /<span class="mono-label">课程目录<\/span>/);
+assert.match(app, /publishedSectionContext/);
+assert.match(app, /retry-job/);
+assert.match(app, /reviewNote/);
+assert.match(app, /releaseVersion/);
+assert.match(app, /archive-job/);
+assert.match(app, /内容读取失败/);
+assert.match(store, /courseOverrides/);
+assert.match(prd, /不触发默认实时生成/);
+
+for (const courseId of ["http-basic", "probability-intuition", "design-visibility", "cisa-audit-foundation"]) {
+  assert.match(data, new RegExp(`id: "${courseId}"`), `${courseId} 必须存在`);
+}
+assert.match(data, /piBookCourse/);
+assert.match(data, /piBookQuizzes/);
+assert.match(data, /piBookSeedJob/);
+assert.match(data, /CISA_Certified_Info_Systems_Auditor_FULL\.md/);
+assert.match(data, /审计授权与审计计划/);
+assert.match(data, /审计对象清单（Audit Universe）/);
+assert.doesNotMatch(data, /审计宇宙/);
+assert.match(data, /source-cisa-certified-info-systems-auditor/);
+assert.match(app, /outline-placeholder/);
+assert.match(app, /chapters \|\| \[\]\)\.filter/);
+for (const type of ["single", "multiple", "trueFalse", "scenario"]) {
+  assert.match(data, new RegExp(`type: "${type}"`), `${type} 题型必须存在`);
+}
+for (const status of ["processing", "review", "approved", "published", "failed", "archived"]) {
+  assert.match(store, new RegExp(`"${status}"`), `${status} 状态必须有数据边界`);
+}
+
+assert.match(css, /@media \(max-width: 760px\)/);
+assert.match(css, /scrollbar-width: none/);
+assert.match(css, /--type-body-size: 17px/);
+assert.match(css, /--type-page-title-size: 27px/);
+assert.match(css, /\.reader-article h1 \{[^}]*font-family: var\(--sans\);[^}]*font-size: var\(--type-page-title-size\);[^}]*font-weight: 700/s);
+assert.match(typographyBaseline, /Typography Baseline/);
+assert.match(prd, /FR-01：一级导航与页面进入/);
+assert.match(prd, /FR-11：已发布内容与版本一致性/);
+assert.match(prd, /FR-12：课程内学习单元连续编号/);
+assert.match(prd, /自我判断题没有选项，用户点击“查看参考判断”即可进入解释/);
+assert.match(prd, /EX-13/);
+
+console.log("learning-platform-contract: PASS");
