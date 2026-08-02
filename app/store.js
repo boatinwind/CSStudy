@@ -6,6 +6,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 
 const validStatuses = new Set(["draft", "processing", "review", "approved", "published", "failed", "archived"]);
 const legacySeedCourseIds = new Set(["http-basic", "probability-intuition", "design-visibility"]);
+const legacySeedJobIds = new Set(["job-networking-book", "job-statistics-book", "job-design-book"]);
 
 function migrateProgress(candidateProgress, baseProgress) {
   const progress = { ...baseProgress, ...(candidateProgress || {}) };
@@ -14,6 +15,11 @@ function migrateProgress(candidateProgress, baseProgress) {
     if (legacyRecord && !legacyRecord.learnerId) delete progress[courseId];
   }
   return progress;
+}
+
+function migrateJobs(candidateJobs, baseJobs) {
+  const jobs = Array.isArray(candidateJobs) ? candidateJobs : baseJobs;
+  return jobs.filter((job) => !legacySeedJobIds.has(job.id));
 }
 
 function normalizeState(candidate) {
@@ -32,7 +38,7 @@ function normalizeState(candidate) {
     courseOverrides: { ...base.courseOverrides, ...(candidate.courseOverrides || {}) },
     progress,
     attempts: Array.isArray(candidate.attempts) ? candidate.attempts : base.attempts,
-    jobs: Array.isArray(candidate.jobs) ? candidate.jobs : base.jobs,
+    jobs: migrateJobs(candidate.jobs, base.jobs),
     notices: Array.isArray(candidate.notices) ? candidate.notices : base.notices
   };
   next.jobs = next.jobs.filter((job) => validStatuses.has(job.status));

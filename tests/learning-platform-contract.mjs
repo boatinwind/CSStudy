@@ -49,7 +49,7 @@ assert.match(app, /内容读取失败/);
 assert.match(store, /courseOverrides/);
 assert.match(prd, /不触发默认实时生成/);
 
-for (const courseId of ["http-basic", "probability-intuition", "design-visibility", "cisa-audit-foundation"]) {
+for (const courseId of ["cisa-audit-foundation"]) {
   assert.match(data, new RegExp(`id: "${courseId}"`), `${courseId} 必须存在`);
 }
 assert.match(data, /piBookCourse/);

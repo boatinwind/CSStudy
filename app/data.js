@@ -334,7 +334,7 @@ const cisaQuizzes = [
   }
 ];
 
-export const courses = [
+const allCourses = [
   cisaCourse,
   piBookCourse,
   {
@@ -664,7 +664,10 @@ export const courses = [
   }
 ];
 
-export const quizzes = [
+const activeCourseIds = new Set(["cisa-audit-foundation", "pi-course-v0.1"]);
+export const courses = allCourses.filter((course) => activeCourseIds.has(course.id));
+
+const allQuizzes = [
   ...cisaQuizzes,
   ...cisaGeneratedQuizzes,
   ...piBookQuizzes,
@@ -812,6 +815,8 @@ export const quizzes = [
   }
 ];
 
+export const quizzes = allQuizzes.filter((quiz) => activeCourseIds.has(quiz.courseId));
+
 export const seedJobs = [
   piBookSeedJob,
   {
@@ -828,48 +833,6 @@ export const seedJobs = [
     artifactSummary: { chapters: 16, concepts: 29 + cisaGeneratedStats.blocks, glossary: 29 + cisaGeneratedStats.blocks, explanations: cisaGeneratedStats.sections, examples: cisaGeneratedChapters.reduce((sum, chapter) => sum + chapter.sections.reduce((sectionSum, section) => sectionSum + section.blocks.filter((block) => block.type === "example").length, 0), 0), keypoints: cisaGeneratedChapters.reduce((sum, chapter) => sum + chapter.sections.reduce((sectionSum, section) => sectionSum + section.blocks.filter((block) => block.type === "keypoints").length, 0), 0), misconceptions: cisaGeneratedChapters.reduce((sum, chapter) => sum + chapter.sections.reduce((sectionSum, section) => sectionSum + section.blocks.filter((block) => block.type === "misconception").length, 0), 0), quizzes: 13 + cisaGeneratedStats.quizzes, missing: [] },
     updatedAt: "2026-08-01T10:30:00.000Z"
   },
-  {
-    id: "job-networking-book",
-    sourceId: "source-networking-book",
-    sourceTitle: "《Computer Networking: A Top-Down Approach》",
-    fileName: "computer-networking.pdf",
-    status: "processing",
-    stage: "正在生成概念与章节测验",
-    progress: 68,
-    courseId: "http-basic",
-    releaseVersion: "v1.0",
-    note: "章节已解析，正在整理请求与响应相关概念。",
-    artifactSummary: { chapters: 8, concepts: 42, glossary: 42, explanations: 42, examples: 25, keypoints: 42, misconceptions: 18, quizzes: 24, missing: [] },
-    updatedAt: "2026-08-01T08:00:00.000Z"
-  },
-  {
-    id: "job-statistics-book",
-    sourceId: "source-statistics-book",
-    sourceTitle: "《统计学的乐趣》",
-    fileName: "statistics-fun.pdf",
-    status: "review",
-    stage: "等待人工审核",
-    progress: 100,
-    courseId: "probability-intuition",
-    releaseVersion: "v1.0",
-    note: "章节、概念、释义和测验题已生成，等待抽检。",
-    artifactSummary: { chapters: 6, concepts: 31, glossary: 31, explanations: 31, examples: 19, keypoints: 31, misconceptions: 14, quizzes: 18, missing: [] },
-    updatedAt: "2026-08-01T08:20:00.000Z"
-  },
-  {
-    id: "job-design-book",
-    sourceId: "source-design-book",
-    sourceTitle: "《The Design of Everyday Things》",
-    fileName: "design-of-everyday-things.pdf",
-    status: "published",
-    stage: "当前内容版本已发布",
-    progress: 100,
-    courseId: "design-visibility",
-    releaseVersion: "v1.0",
-    note: "当前版本已完成审核并对学习者可见。",
-    artifactSummary: { chapters: 7, concepts: 38, glossary: 38, explanations: 38, examples: 21, keypoints: 38, misconceptions: 16, quizzes: 21, missing: [] },
-    updatedAt: "2026-08-01T07:40:00.000Z"
-  }
 ];
 
 export const seedState = {
