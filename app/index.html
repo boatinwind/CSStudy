@@ -6,7 +6,7 @@
     <meta name="description" content="赛博学习是一个内容优先的学习系统。" />
     <title>赛博学习 · 学习平台</title>
     <link rel="icon" href="./favicon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=4" />
+    <link rel="stylesheet" href="./styles.css?v=5" />
   </head>
   <body>
     <div class="app-shell" id="app-shell">
@@ -21,9 +21,7 @@
             <button class="nav-link" data-route="admin" aria-current="false">内容管理</button>
           </nav>
           <div class="header-tools">
-            <label class="search-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" aria-label="搜索课程、章节或概念" aria-controls="search-preview" aria-expanded="false" placeholder="搜索课程、章节或概念" /></label>
-            <div id="search-preview" hidden></div>
-            <button class="theme-toggle utility-button" id="theme-toggle" data-action="toggle-theme" type="button" aria-label="切换主题">◐</button>
+            <button class="search-trigger" id="global-search-trigger" data-action="open-search" type="button" aria-haspopup="dialog" aria-controls="search-overlay" aria-expanded="false" aria-label="打开搜索"><span class="search-trigger-icon" aria-hidden="true">⌕</span><span class="search-trigger-label" data-search-trigger-label>Type CMD/Ctrl+K to Search</span></button>
           </div>
           <span class="sr-only" id="crumb-label">学习首页</span>
         </div>
@@ -32,7 +30,19 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div id="modal-root"></div>
-    <script type="module" src="./app.js?v=6"></script>
+    <div id="modal-root">
+      <dialog class="search-overlay" id="search-overlay" aria-modal="true" aria-labelledby="search-overlay-title" aria-describedby="search-overlay-help">
+        <div class="search-overlay-panel">
+          <div class="search-overlay-heading">
+            <div><span class="eyebrow">Knowledge navigation</span><h2 id="search-overlay-title">搜索学习内容</h2></div>
+            <span class="search-overlay-close-hint">Esc 关闭</span>
+          </div>
+          <label class="search-box search-overlay-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" aria-label="搜索课程、章节或概念" aria-controls="search-preview" aria-expanded="false" placeholder="搜索课程、章节或概念" /></label>
+          <p class="search-overlay-help" id="search-overlay-help">输入课程、章节或概念，按 Escape 关闭搜索层。</p>
+          <div id="search-preview" hidden></div>
+        </div>
+      </dialog>
+    </div>
+    <script type="module" src="./app.js?v=7"></script>
   </body>
 </html>

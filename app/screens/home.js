@@ -19,7 +19,6 @@ export function renderHome({ state }) {
   return `<section class="screen" id="screen-home">
     <div class="home-intro">
       <div><h1>学习首页</h1></div>
-      <p class="home-note">把复杂知识拆成可以阅读、判断和回看的学习路径。首页只保留下一步真正需要的内容。</p>
     </div>
     <section class="home-section" aria-labelledby="recent-title">
       <div class="section-head"><div><h2 id="recent-title">继续学习</h2></div><button class="text-button" data-route="library">查看全部内容　→</button></div>

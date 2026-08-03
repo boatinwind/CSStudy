@@ -6,7 +6,6 @@ import { createProcessingJob, getJobRecoveryAction, updateJobStatus, validatePdf
 import { getSearchPreviewResults, toSearchQueryState } from "./domain/search.js";
 import { formatRoute, getReturnRoute, navigate as navigateRoute, parseRoute, renderRoute, routeLabels } from "./router.js";
 import { escapeHtml, makeId, now, showToast as showToastElement } from "./ui/common.js";
-import { applyTheme, getInitialTheme, setTheme, toggleTheme } from "./ui/theme.js";
 import { renderHome } from "./screens/home.js";
 import { renderLibrary } from "./screens/library.js";
 import { renderReader } from "./screens/reader.js";
@@ -20,7 +19,7 @@ const crumbLabel = document.getElementById("crumb-label");
 const toast = document.getElementById("toast");
 
 let searchInputValue = "";
-let currentTheme = getInitialTheme();
+let searchOverlayReturnFocus = null;
 let selectedJobId = null;
 let toastTimer = null;
 let quizSession = { quizId: null, index: 0, selected: [], checked: false, correct: false, recorded: false, focusId: null };
@@ -28,6 +27,57 @@ const processingTimers = new Map();
 
 function showToast(message) {
   toastTimer = showToastElement(toast, message, toastTimer);
+}
+
+function getSearchOverlayElements() {
+  return {
+    trigger: document.getElementById("global-search-trigger"),
+    dialog: document.getElementById("search-overlay"),
+    input: document.getElementById("global-search"),
+    preview: document.getElementById("search-preview")
+  };
+}
+
+function updateSearchTrigger() {
+  const { trigger } = getSearchOverlayElements();
+  if (!trigger) return;
+  const label = trigger.querySelector("[data-search-trigger-label]");
+  const query = searchInputValue.trim();
+  if (label) label.textContent = query || "Type CMD/Ctrl+K to Search";
+  trigger.classList.toggle("has-query", Boolean(query));
+  trigger.setAttribute("aria-label", query ? `打开搜索：${query}` : "打开搜索");
+}
+
+function openSearchOverlay() {
+  const { trigger, dialog, input } = getSearchOverlayElements();
+  if (!dialog || !input) return;
+  if (!dialog.open) {
+    const activeElement = document.activeElement;
+    searchOverlayReturnFocus = activeElement && activeElement !== document.body ? activeElement : trigger;
+    dialog.showModal();
+  }
+  trigger?.setAttribute("aria-expanded", "true");
+  input.focus();
+  input.select();
+  renderGlobalSearchPreview(parseRoute(), store.getState());
+}
+
+function closeSearchOverlay({ restoreFocus = true } = {}) {
+  const { trigger, dialog, input, preview } = getSearchOverlayElements();
+  const wasOpen = Boolean(dialog?.open);
+  if (preview) {
+    preview.innerHTML = "";
+    preview.hidden = true;
+  }
+  input?.setAttribute("aria-expanded", "false");
+  if (dialog?.open) dialog.close();
+  const returnFocus = searchOverlayReturnFocus;
+  searchOverlayReturnFocus = null;
+  trigger?.setAttribute("aria-expanded", "false");
+  updateSearchTrigger();
+  if (!restoreFocus || !wasOpen) return;
+  const nextFocus = returnFocus && document.contains(returnFocus) ? returnFocus : trigger;
+  nextFocus?.focus?.();
 }
 
 function renderShell(route) {
@@ -66,6 +116,7 @@ function render() {
   }, { state, route });
   const searchInput = document.getElementById("global-search");
   if (searchInput && searchInput.value !== searchInputValue) searchInput.value = searchInputValue;
+  updateSearchTrigger();
   renderGlobalSearchPreview(route, state);
   applyRouteFocus(route);
 }
@@ -126,8 +177,9 @@ function focusSearchPreviewResult(direction, activeTarget) {
 }
 
 function handleGlobalShortcut(event) {
-  const searchInput = document.getElementById("global-search");
+  const { dialog, input: searchInput } = getSearchOverlayElements();
   if (!searchInput) return;
+  if (event.isComposing) return;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     const isSearchInput = event.target === searchInput;
     const isPreviewResult = Boolean(event.target?.closest?.("a.search-preview-result"));
@@ -136,22 +188,15 @@ function handleGlobalShortcut(event) {
       return;
     }
   }
+  if (event.key === "Escape" && dialog?.open) {
+    event.preventDefault();
+    closeSearchOverlay();
+    return;
+  }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     if (isEditableTarget(event.target) && event.target !== searchInput) return;
     event.preventDefault();
-    searchInput.focus();
-    searchInput.select();
-    renderGlobalSearchPreview(parseRoute(), store.getState());
-    return;
-  }
-  if (event.key === "Escape" && (event.target === searchInput || event.target?.closest?.("#search-preview"))) {
-    const preview = document.getElementById("search-preview");
-    if (preview) {
-      preview.innerHTML = "";
-      preview.hidden = true;
-    }
-    searchInput.setAttribute("aria-expanded", "false");
-    searchInput.focus();
+    openSearchOverlay();
   }
 }
 
@@ -454,12 +499,8 @@ function handleClick(event) {
   const action = event.target.closest("[data-action]");
   if (!action) return;
   const name = action.dataset.action;
-  if (name === "toggle-theme") {
-    currentTheme = setTheme(toggleTheme(currentTheme));
-    showToast(currentTheme === "dark" ? "已切换到深色主题。" : "已切换到浅色主题。");
-    return;
-  }
-  if (name === "open-search-result") return;
+  if (name === "open-search") { openSearchOverlay(); return; }
+  if (name === "open-search-result") { closeSearchOverlay({ restoreFocus: false }); return; }
   if (name === "retry-search") { navigate(parseRoute()); return; }
   if (name === "return-route") {
     navigate(action.dataset.routePath || "/search");
@@ -528,6 +569,7 @@ globalSearch.addEventListener("keydown", (event) => {
     renderGlobalSearchPreview(route, store.getState());
     return;
   }
+  closeSearchOverlay({ restoreFocus: false });
   navigate({
     name: "search",
     query: event.target.value,
@@ -535,12 +577,17 @@ globalSearch.addEventListener("keydown", (event) => {
     courseFilter: route.name === "search" ? route.courseId : ""
   });
 });
+const searchOverlay = document.getElementById("search-overlay");
+searchOverlay?.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeSearchOverlay();
+});
 document.addEventListener("keydown", handleGlobalShortcut);
 window.addEventListener("hashchange", () => {
+  closeSearchOverlay({ restoreFocus: false });
   window.scrollTo({ top: 0, behavior: "auto" });
   render();
 });
 store.subscribe(render);
-applyTheme(currentTheme);
 window.scrollTo({ top: 0, behavior: "auto" });
 render();
