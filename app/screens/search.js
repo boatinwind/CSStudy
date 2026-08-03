@@ -55,7 +55,8 @@ export function renderSearchResult(result, queryState, index = 0, { preview = fa
   const href = resultTargetHref(result, queryState);
   const disabled = !target;
   const className = preview ? "search-preview-result" : "search-result";
-  return `<a class="${className}${disabled ? " unavailable" : ""}" href="${href}"${disabled ? " aria-disabled=\"true\"" : ""} data-action="open-search-result" data-search-result-index="${index}" role="${preview ? "option" : "article"}">
+  const stableResultId = preview ? ` data-search-result-id="${escapeHtml(result.entityId)}"` : "";
+  return `<a class="${className}${disabled ? " unavailable" : ""}" href="${href}"${disabled ? " aria-disabled=\"true\"" : ""} data-action="open-search-result" data-search-result-index="${index}"${stableResultId} role="${preview ? "option" : "article"}">
     <div class="search-result-top"><span class="search-result-type">${escapeHtml(result.contentType)}</span><span class="search-result-path">${escapeHtml(result.breadcrumb)}</span></div>
     <h3>${renderHighlightedText(result.title, result.titleRanges)}</h3>
     <p>${renderHighlightedText(result.snippet, result.matchRanges)}</p>
@@ -68,9 +69,9 @@ export function renderSearchPreview({ state, queryState, results: providedResult
   const results = providedResults || getSearchPreviewResults(state, queryState, 6);
   const allRoute = searchRoute(queryState);
   if (!results.length) {
-    return `<div class="search-preview" id="search-preview" role="listbox" aria-label="搜索预览"><div class="search-preview-state">没有找到相关内容</div><a class="search-preview-all" href="${routeHref(allRoute)}">查看完整结果页　→</a></div>`;
+    return `<div class="search-preview-state">没有找到相关内容</div><a class="search-preview-all" href="${routeHref(allRoute)}">查看完整结果页　→</a>`;
   }
-  return `<div class="search-preview" id="search-preview" role="listbox" aria-label="搜索预览"><div class="search-preview-head"><span>搜索预览</span><span>${results.length} 条相关内容</span></div>${results.map((result, index) => renderSearchResult(result, queryState, index, { preview: true })).join("")}<a class="search-preview-all" href="${routeHref(allRoute)}">查看全部结果　→</a></div>`;
+  return `<div class="search-preview-head"><span>搜索预览</span><span>${results.length} 条相关内容</span></div>${results.map((result, index) => renderSearchResult(result, queryState, index, { preview: true })).join("")}<a class="search-preview-all" href="${routeHref(allRoute)}">查看全部结果　→</a>`;
 }
 
 export function renderSearchState(queryState, results, status = "ready") {

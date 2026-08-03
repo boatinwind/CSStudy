@@ -22,7 +22,7 @@
 
 | 决策 | 具体内容 |
 | --- | --- |
-| 默认提示 | 空查询且搜索层关闭时显示浅色文案 `Type CMD/Ctrl+K to Search` |
+| 默认提示 | 空查询且搜索层关闭时显示浅色文案 `使用CMD/Ctrl + K进行搜索` |
 | 打开方式 | 点击默认搜索触发器或按 `Cmd/Ctrl+K`，打开同一个原生 `dialog` |
 | 输入数量 | 页面中只保留一个真实 `#global-search` 输入，不复制输入框 |
 | 预览数量 | 只保留一个 `#search-preview`，继续调用现有 `renderGlobalSearchPreview()` |
@@ -106,10 +106,10 @@
 | 标识 | 语义 | 默认状态 | 打开状态 |
 | --- | --- | --- | --- |
 | `global-search-trigger` | 顶部搜索入口按钮 | 可见、显示浅色提示 | 保持可见但不抢占输入焦点 |
-| `search-overlay` | 搜索对话框 | 关闭 | 打开且具有明确名称 |
+| `search-overlay` | 页面上方的搜索对话框 | 关闭 | 打开且具有明确无障碍名称 |
 | `global-search` | 唯一真实搜索输入 | 位于关闭的 dialog 内 | 自动聚焦 |
 | `search-preview` | 唯一搜索预览容器 | 隐藏或无内容 | 按现有条件显示 |
-| `search-overlay-help` | Escape 和层语义说明 | 仅由 dialog 引用 | 辅助技术可读取 |
+| `search-overlay-help` | 不再使用可见层说明 | 不存在 | Escape 仍由键盘行为支持 |
 
 ## 5. 页面流程
 
@@ -117,7 +117,7 @@
 
 ```text
 学习页面
-  → 顶部搜索触发器显示 Type CMD/Ctrl+K to Search
+  → 顶部搜索触发器显示 使用CMD/Ctrl + K进行搜索
   → 点击触发器或按 Cmd/Ctrl+K
   → 保存当前焦点
   → 打开 search-overlay dialog
@@ -240,7 +240,7 @@ dialog 已打开
 
 只有同时满足以下条件，才可以在 `04-implement.md` 中标记实现完成：
 
-1. 默认入口显示浅色 `Type CMD/Ctrl+K to Search`，输入或清空行为符合 PRD；
+1. 默认入口显示浅色 `使用CMD/Ctrl + K进行搜索`，输入或清空行为符合 PRD；
 2. 点击和 `Cmd/Ctrl+K` 都打开同一个 dialog，并自动聚焦唯一输入；
 3. Escape 能关闭并恢复焦点，进入结果或路由变化时不留下遮挡层；
 4. 其他编辑控件和输入法组合输入不会被抢焦点；

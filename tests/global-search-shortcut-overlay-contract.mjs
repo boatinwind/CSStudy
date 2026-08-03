@@ -14,12 +14,12 @@ const css = read("app/styles.css");
 assert.equal(count(html, /id="global-search"/g), 1, "搜索输入必须只有一个");
 assert.equal(count(html, /id="search-preview"/g), 1, "搜索预览必须只有一个");
 assert.match(html, /id="global-search-trigger"/);
-assert.match(html, /Type CMD\/Ctrl\+K to Search/);
+assert.match(html, /使用CMD\/Ctrl \+ K进行搜索/);
 assert.match(html, /<dialog[^>]+id="search-overlay"/);
 assert.match(html, /aria-haspopup="dialog"/);
 assert.match(html, /aria-expanded="false"/);
-assert.match(html, /aria-labelledby="search-overlay-title"/);
-assert.match(html, /aria-describedby="search-overlay-help"/);
+assert.match(html, /aria-label="全局搜索"/);
+assert.doesNotMatch(html, /Knowledge navigation|搜索学习内容|Esc 关闭|按 Escape 关闭搜索层/);
 
 assert.match(app, /function getSearchOverlayElements/);
 assert.match(app, /function updateSearchTrigger/);
@@ -37,7 +37,9 @@ assert.match(app, /searchOverlay\?\.addEventListener\("cancel"/);
 assert.match(app, /window\.addEventListener\("hashchange", \(\) => \{\n  closeSearchOverlay/);
 
 assert.match(css, /\.search-trigger/);
-assert.match(css, /\.search-overlay/);
+assert.match(css, /\.search-trigger:focus-visible[^}]*outline:\s*0/);
+assert.match(css, /\.search-trigger:focus-visible[^}]*border-color:\s*var\(--accent\)/);
+assert.match(css, /\.search-overlay[^}]*position: fixed/);
 assert.match(css, /\.search-overlay::backdrop/);
 assert.match(css, /\.search-overlay-panel \.search-preview/);
 assert.match(css, /@media \(max-width: 760px\)/);

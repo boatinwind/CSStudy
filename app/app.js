@@ -19,6 +19,7 @@ const crumbLabel = document.getElementById("crumb-label");
 const toast = document.getElementById("toast");
 
 let searchInputValue = "";
+let searchCompositionActive = false;
 let searchOverlayReturnFocus = null;
 let selectedJobId = null;
 let toastTimer = null;
@@ -43,7 +44,7 @@ function updateSearchTrigger() {
   if (!trigger) return;
   const label = trigger.querySelector("[data-search-trigger-label]");
   const query = searchInputValue.trim();
-  if (label) label.textContent = query || "Type CMD/Ctrl+K to Search";
+  if (label) label.textContent = query || "使用CMD/Ctrl + K进行搜索";
   trigger.classList.toggle("has-query", Boolean(query));
   trigger.setAttribute("aria-label", query ? `打开搜索：${query}` : "打开搜索");
 }
@@ -127,7 +128,12 @@ function navigate(target) {
   if (result?.changed === false) render();
 }
 
-function renderGlobalSearchPreview(route, state) {
+function resetSearchPreviewScroll(preview, reason) {
+  if (!preview || reason !== "query-change") return;
+  preview.scrollTop = 0;
+}
+
+function renderGlobalSearchPreview(route, state, { resetScroll = false } = {}) {
   const preview = document.getElementById("search-preview");
   const input = document.getElementById("global-search");
   if (!preview || !input) return;
@@ -136,13 +142,14 @@ function renderGlobalSearchPreview(route, state) {
   if (document.activeElement !== input || !learnerRoute || route.name === "search" || !queryState.terms.length) {
     preview.innerHTML = "";
     preview.hidden = true;
+    if (resetScroll) resetSearchPreviewScroll(preview, "query-change");
     input.setAttribute("aria-expanded", "false");
     return;
   }
   const previewResults = getSearchPreviewResults(state, queryState, 6);
-  preview.outerHTML = renderSearchPreview({ state, queryState, results: previewResults });
-  const nextPreview = document.getElementById("search-preview");
-  if (nextPreview) nextPreview.hidden = false;
+  preview.innerHTML = renderSearchPreview({ state, queryState, results: previewResults });
+  preview.hidden = false;
+  if (resetScroll) resetSearchPreviewScroll(preview, "query-change");
   input.setAttribute("aria-expanded", "true");
 }
 
@@ -172,8 +179,25 @@ function focusSearchPreviewResult(direction, activeTarget) {
   const nextIndex = currentIndex < 0
     ? direction > 0 ? 0 : links.length - 1
     : (currentIndex + direction + links.length) % links.length;
-  links[nextIndex].focus();
+  links[nextIndex].focus({ preventScroll: true });
+  links[nextIndex].scrollIntoView?.({ block: "nearest", behavior: "auto" });
   return true;
+}
+
+function handleGlobalSearchInput(event) {
+  searchInputValue = event.target.value;
+  if (searchCompositionActive || event.isComposing) return;
+  renderGlobalSearchPreview(parseRoute(), store.getState(), { resetScroll: true });
+}
+
+function handleGlobalSearchCompositionStart() {
+  searchCompositionActive = true;
+}
+
+function handleGlobalSearchCompositionEnd(event) {
+  searchCompositionActive = false;
+  searchInputValue = event.target.value;
+  renderGlobalSearchPreview(parseRoute(), store.getState(), { resetScroll: true });
 }
 
 function handleGlobalShortcut(event) {
@@ -557,12 +581,12 @@ document.addEventListener("change", (event) => {
   navigate(nextRoute);
 });
 const globalSearch = document.getElementById("global-search");
-globalSearch.addEventListener("input", (event) => {
-  searchInputValue = event.target.value;
-  renderGlobalSearchPreview(parseRoute(), store.getState());
-});
+globalSearch.addEventListener("input", handleGlobalSearchInput);
+globalSearch.addEventListener("compositionstart", handleGlobalSearchCompositionStart);
+globalSearch.addEventListener("compositionend", handleGlobalSearchCompositionEnd);
 globalSearch.addEventListener("keydown", (event) => {
   if (event.key !== "Enter") return;
+  if (event.isComposing) return;
   event.preventDefault();
   const route = parseRoute();
   if (!event.target.value.trim()) {

@@ -1,0 +1,7 @@
+interface:
+  display_name: "Book to Course"
+  short_description: "Generate courses with browser-assisted ChatGPT synthesis"
+  default_prompt: "Use $book-to-course to build a source-grounded course, consult the signed-in ChatGPT browser session in stages, and label its result as supplemental synthesis."
+
+policy:
+  allow_implicit_invocation: true
