@@ -17,7 +17,7 @@ const appMain = document.getElementById("app-main");
 const crumbLabel = document.getElementById("crumb-label");
 const toast = document.getElementById("toast");
 
-let activeFilter = "all";
+let searchQuery = "";
 let currentTheme = getInitialTheme();
 let selectedJobId = null;
 let toastTimer = null;
@@ -48,12 +48,14 @@ function render() {
   const state = store.getState();
   appMain.innerHTML = renderRoute(route, {
     home: ({ state: currentState }) => renderHome({ state: currentState }),
-    library: ({ state: currentState }) => renderLibrary({ state: currentState, activeFilter }),
+    library: ({ state: currentState }) => renderLibrary({ state: currentState, searchQuery }),
     reader: ({ state: currentState, route: currentRoute }) => renderReader({ state: currentState, route: currentRoute }),
     quiz: ({ state: currentState, route: currentRoute }) => renderQuiz({ state: currentState, route: currentRoute, quizSession }),
     admin: ({ state: currentState }) => renderAdmin({ state: currentState, selectedJobId }),
     review: ({ state: currentState }) => renderAdmin({ state: currentState, selectedJobId })
   }, { state, route });
+  const searchInput = document.getElementById("global-search");
+  if (searchInput && searchInput.value !== searchQuery) searchInput.value = searchQuery;
 }
 
 function navigate(target) {
@@ -365,7 +367,6 @@ function handleClick(event) {
     showToast(currentTheme === "dark" ? "已切换到深色主题。" : "已切换到浅色主题。");
     return;
   }
-  if (name === "filter") { activeFilter = action.dataset.filter; render(); return; }
   if (name === "select-course") { store.update((state) => ({ ...state, selectedCourseId: action.dataset.courseId })); return; }
   if (name === "open-course" || name === "open-recent") { openCourse(action.dataset.courseId); return; }
   if (name === "open-section") { openSection(action.dataset.courseId || action.dataset.sectionId, action.dataset.courseId ? action.dataset.sectionId : null); return; }
@@ -405,8 +406,16 @@ document.addEventListener("click", handleClick);
 document.addEventListener("change", (event) => {
   if (event.target.id === "upload-files") handleFileUpload(event.target.files);
 });
-document.getElementById("global-search").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && event.target.value.trim()) showToast("搜索功能将在后续版本开放，当前可先从内容库选择课程。");
+const globalSearch = document.getElementById("global-search");
+globalSearch.addEventListener("input", (event) => {
+  searchQuery = event.target.value;
+  if (parseRoute().name === "library") render();
+});
+globalSearch.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  searchQuery = event.target.value;
+  if (parseRoute().name !== "library") navigate({ name: "library" });
+  else render();
 });
 window.addEventListener("hashchange", () => {
   window.scrollTo({ top: 0, behavior: "auto" });

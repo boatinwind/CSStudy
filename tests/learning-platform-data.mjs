@@ -6,7 +6,7 @@ import { approveJob, archiveRelease, canApprove, canPublish, publishRelease, res
 import { getCourseProgress, getNextLearningUnit, getRecentLearning, openSection, recordQuizAttempt, saveSectionProgress, submitQuizAnswer } from "../app/domain/learning.js";
 import { formatRoute, getReturnRoute, parseRoute } from "../app/router.js";
 import { renderHome } from "../app/screens/home.js";
-import { renderLibrary } from "../app/screens/library.js";
+import { matchesCourseSearch, renderLibrary } from "../app/screens/library.js";
 import { getReflectionGuidance, renderQuiz } from "../app/screens/quiz.js";
 import { renderReader } from "../app/screens/reader.js";
 
@@ -115,7 +115,9 @@ const cisaReaderHtml = renderReader({ state: seedState, route: { name: "reader",
 assert.match(cisaReaderHtml, /审计章程/);
 assert.match(cisaReaderHtml, /理解检查/);
 assert.match(renderHome({ state: seedState }), /继续学习|最近打开/);
-assert.match(renderLibrary({ state: seedState, activeFilter: "all" }), /CISA 信息系统审计基础与实务/);
+assert.match(renderLibrary({ state: seedState }), /CISA 信息系统审计基础与实务/);
+assert.equal(matchesCourseSearch(courses.find((course) => course.id === "cisa-audit-foundation"), "审计授权"), true);
+assert.equal(matchesCourseSearch(courses.find((course) => course.id === "cisa-audit-foundation"), "不存在的课程概念"), false);
 const cisaQuiz = quizzes.find((quiz) => quiz.id === "quiz-cisa-charter");
 assert.match(renderQuiz({ state: seedState, route: { name: "quiz", courseId: "cisa-audit-foundation", sectionId: "cisa-charter", quizId: cisaQuiz.id }, quizSession: { quizId: cisaQuiz.id, index: 0, selected: [], checked: false, correct: false, recorded: false } }), /测验进度|检查答案/);
 

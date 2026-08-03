@@ -120,10 +120,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .home-empty { padding: 38px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
 
 /* Library */
-.filter-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 28px 0 22px; }
-.filter-group { display: flex; flex-wrap: wrap; gap: 7px; }
-.filter-chip { min-height: 33px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 12px; }
-.filter-chip:hover, .filter-chip.active { border-color: var(--ink); background: var(--ink); color: var(--surface); }
 .library-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 34px; align-items: start; }
 .library-list { border-top: 1px solid var(--line); }
 .course-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px 78px; gap: 20px; align-items: center; min-height: 128px; padding: 19px 0; border-bottom: 1px solid var(--line); }
@@ -274,18 +270,13 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .recent-status { color: var(--ink-soft); font-size: 12px; }
 .learning-record-action { justify-self: end; }
 .learning-record-action .text-button { font-family: var(--font-mono); font-size: 10px; letter-spacing: .02em; white-space: nowrap; }
-.filter-row { align-items: center; margin: 31px 0 24px; padding-bottom: 17px; border-bottom: 1px solid var(--rule); }
-.filter-group { gap: 6px; }
-.filter-chip { min-height: 29px; padding: 0 10px; border-color: var(--rule); border-radius: var(--radius); color: var(--ink-soft); font-family: var(--font-mono); font-size: 10px; }
-.filter-chip:hover, .filter-chip.active { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-ink); }
 .library-layout { grid-template-columns: minmax(0, 1fr) 250px; gap: 58px; }
 .library-list { border-top: 0; }
 .course-record { display: grid; grid-template-columns: 34px minmax(0, 1fr) 105px 78px; gap: 20px; align-items: center; min-height: 123px; padding: 17px 0; border-bottom: 1px solid var(--rule); }
-.course-record.selected { background: var(--accent-wash); }
 .course-record .course-summary { padding: 0 13px 0 0; }
 .course-record .course-summary h3 { margin: 7px 0 0; color: var(--ink); font-family: var(--font-body); font-size: 17px; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; }
 .course-record .course-summary p { max-width: 520px; margin: 6px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
-.course-record .course-summary:hover h3, .course-record .course-summary:focus-visible h3, .course-record.selected h3 { color: var(--accent-ink); }
+.course-record .course-summary:hover h3, .course-record .course-summary:focus-visible h3 { color: var(--accent-ink); }
 .course-record .course-status { align-self: start; padding-top: 6px; }
 .course-record > .text-button { align-self: start; padding-top: 5px; font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
 .course-outline { padding: 17px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: transparent; box-shadow: none; }
@@ -378,7 +369,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .upload-panel h3 { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
 .upload-panel p { max-width: 520px; margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.8; }
 .upload-controls { align-self: center; }
-.upload-controls .primary-button { min-height: 38px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 10px; }
+.upload-controls .primary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 10px; }
 .admin-toolbar { align-items: end; margin-top: 58px; padding-bottom: 17px; border-bottom: 1px solid var(--rule); }
 .admin-toolbar h2 { margin-top: 8px; }
 .admin-table { margin-top: 0; border-top: 0; }
@@ -440,7 +431,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .recent-status { font-size: 10px; }
   .progress-track { width: 55px; }
   .recent-action .text-button { font-size: 11px; }
-  .filter-row { align-items: start; flex-direction: column; margin-top: 28px; }
   .library-layout { grid-template-columns: 1fr; gap: 25px; }
   .course-record { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px 10px; min-height: 122px; padding: 16px 0; }
   .course-record-index { padding-top: 3px; }

@@ -38,6 +38,8 @@ assert.doesNotMatch(css, /linear-gradient|backdrop-filter/, "不得引入渐变�
 
 assert.match(app, /renderShell/);
 assert.match(app, /data-action/);
+assert.match(app, /searchQuery/);
+assert.match(app, /globalSearch\.addEventListener\("input"/);
 assert.match(screens, /escapeHtml/);
 assert.match(screens, /data-action="open-section"/);
 assert.match(screens, /data-action="start-quiz"/);
@@ -46,6 +48,12 @@ assert.match(screens, /data-action="publish-job"/);
 assert.doesNotMatch(screens, /学习空间 · 内容优先/, "首页不显示额外的小字定位描述");
 assert.doesNotMatch(screens, /从上次停下的地方，继续理解。/, "首页不显示额外的引导句");
 assert.doesNotMatch(screens, /条记录 · 按最近打开|还没有打开过课程/, "首页不显示最近学习统计说明");
+assert.doesNotMatch(screens, /course-record\$\{selected \? " selected" : ""\}/, "内容库课程行不使用选中高亮样式");
+assert.doesNotMatch(css, /\.course-record\.selected/, "内容库课程行不保留选中高亮规则");
+assert.doesNotMatch(screens, /内容空间 · 已发布|data-action="filter"|filter-chip/, "内容库不显示领域筛选标签");
+assert.doesNotMatch(app, /activeFilter|搜索功能将在后续版本开放/, "搜索不再是占位提示");
+assert.doesNotMatch(screens, /内容空间 · 处理与发布|CONTENT SOURCE|PIPELINE/, "管理页不显示多余眉题或英文标签");
+assert.match(css, /\.upload-controls \.primary-button \{ display: inline-flex; align-items: center;/, "上传按钮文字必须垂直居中");
 assert.doesNotMatch(screens, /PROTOTYPE|合成数据|AI 头像|Ask AI/);
 
 console.log("yage-ui-migration-contract: PASS");
