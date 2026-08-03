@@ -43,6 +43,9 @@ assert.match(screens, /data-action="open-section"/);
 assert.match(screens, /data-action="start-quiz"/);
 assert.match(screens, /data-action="approve-job"/);
 assert.match(screens, /data-action="publish-job"/);
+assert.doesNotMatch(screens, /学习空间 · 内容优先/, "首页不显示额外的小字定位描述");
+assert.doesNotMatch(screens, /从上次停下的地方，继续理解。/, "首页不显示额外的引导句");
+assert.doesNotMatch(screens, /条记录 · 按最近打开|还没有打开过课程/, "首页不显示最近学习统计说明");
 assert.doesNotMatch(screens, /PROTOTYPE|合成数据|AI 头像|Ask AI/);
 
 console.log("yage-ui-migration-contract: PASS");
