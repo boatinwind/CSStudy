@@ -3,6 +3,7 @@ import { findCourse, findQuiz, getLearningUnits, getPublishedCourses, publishedS
 import { getNextLearningUnit, getCourseProgress, isReflectionQuestion, openSection as openSectionState, recordQuizAttempt, saveSectionProgress, submitQuizAnswer } from "./domain/learning.js";
 import { archiveRelease, approveJob, canPublish, publishRelease, rejectJob } from "./domain/release.js";
 import { createProcessingJob, getJobRecoveryAction, updateJobStatus, validatePdfFile } from "./domain/jobs.js";
+import { getSearchPreviewResults, toSearchQueryState } from "./domain/search.js";
 import { formatRoute, getReturnRoute, navigate as navigateRoute, parseRoute, renderRoute, routeLabels } from "./router.js";
 import { escapeHtml, makeId, now, showToast as showToastElement } from "./ui/common.js";
 import { applyTheme, getInitialTheme, setTheme, toggleTheme } from "./ui/theme.js";
@@ -11,17 +12,18 @@ import { renderLibrary } from "./screens/library.js";
 import { renderReader } from "./screens/reader.js";
 import { renderQuiz } from "./screens/quiz.js";
 import { renderAdmin } from "./screens/admin.js";
+import { renderSearch, renderSearchPreview } from "./screens/search.js";
 
 const store = createStore();
 const appMain = document.getElementById("app-main");
 const crumbLabel = document.getElementById("crumb-label");
 const toast = document.getElementById("toast");
 
-let searchQuery = "";
+let searchInputValue = "";
 let currentTheme = getInitialTheme();
 let selectedJobId = null;
 let toastTimer = null;
-let quizSession = { quizId: null, index: 0, selected: [], checked: false, correct: false, recorded: false };
+let quizSession = { quizId: null, index: 0, selected: [], checked: false, correct: false, recorded: false, focusId: null };
 const processingTimers = new Map();
 
 function showToast(message) {
@@ -41,27 +43,116 @@ function renderShell(route) {
 function render() {
   const route = parseRoute();
   if (route.name === "review") selectedJobId = route.jobId;
+  if (route.query != null) searchInputValue = route.query;
   if (route.name === "quiz" && quizSession.quizId !== route.quizId) {
-    quizSession = { quizId: route.quizId, index: 0, selected: [], checked: false, correct: false, recorded: false };
+    const quiz = findQuiz(route.quizId);
+    const focusIndex = route.focus && quiz ? quiz.questions.findIndex((question) => question.id === route.focus) : -1;
+    quizSession = { quizId: route.quizId, index: focusIndex >= 0 ? focusIndex : 0, selected: [], checked: false, correct: false, recorded: false, focusId: route.focus || null };
+  } else if (route.name === "quiz" && route.focus && quizSession.focusId !== route.focus) {
+    const quiz = findQuiz(route.quizId);
+    const focusIndex = quiz?.questions.findIndex((question) => question.id === route.focus) ?? -1;
+    if (focusIndex >= 0) quizSession = { ...quizSession, index: focusIndex, selected: [], checked: false, correct: false, recorded: false, focusId: route.focus };
   }
   renderShell(route);
   const state = store.getState();
   appMain.innerHTML = renderRoute(route, {
     home: ({ state: currentState }) => renderHome({ state: currentState }),
-    library: ({ state: currentState }) => renderLibrary({ state: currentState, searchQuery }),
+    library: ({ state: currentState }) => renderLibrary({ state: currentState }),
+    search: ({ state: currentState, route: currentRoute }) => renderSearch({ state: currentState, route: currentRoute }),
     reader: ({ state: currentState, route: currentRoute }) => renderReader({ state: currentState, route: currentRoute }),
     quiz: ({ state: currentState, route: currentRoute }) => renderQuiz({ state: currentState, route: currentRoute, quizSession }),
     admin: ({ state: currentState }) => renderAdmin({ state: currentState, selectedJobId }),
     review: ({ state: currentState }) => renderAdmin({ state: currentState, selectedJobId })
   }, { state, route });
   const searchInput = document.getElementById("global-search");
-  if (searchInput && searchInput.value !== searchQuery) searchInput.value = searchQuery;
+  if (searchInput && searchInput.value !== searchInputValue) searchInput.value = searchInputValue;
+  renderGlobalSearchPreview(route, state);
+  applyRouteFocus(route);
 }
 
 function navigate(target) {
   const path = typeof target === "string" ? target : formatRoute(target);
   const result = navigateRoute(path, window.location);
   if (result?.changed === false) render();
+}
+
+function renderGlobalSearchPreview(route, state) {
+  const preview = document.getElementById("search-preview");
+  const input = document.getElementById("global-search");
+  if (!preview || !input) return;
+  const learnerRoute = ["home", "library", "reader", "quiz"].includes(route.name);
+  const queryState = toSearchQueryState(input.value);
+  if (document.activeElement !== input || !learnerRoute || route.name === "search" || !queryState.terms.length) {
+    preview.innerHTML = "";
+    preview.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    return;
+  }
+  const previewResults = getSearchPreviewResults(state, queryState, 6);
+  preview.outerHTML = renderSearchPreview({ state, queryState, results: previewResults });
+  const nextPreview = document.getElementById("search-preview");
+  if (nextPreview) nextPreview.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+}
+
+function applyRouteFocus(route) {
+  if (!route?.focus || !["reader", "quiz"].includes(route.name)) return;
+  const selector = route.name === "reader" ? "[data-search-block-id]" : "[data-question-id]";
+  const target = Array.from(document.querySelectorAll(selector)).find((element) => {
+    const value = route.name === "reader" ? element.dataset.searchBlockId : element.dataset.questionId;
+    return value === route.focus;
+  });
+  if (!target) return;
+  target.classList.add("search-focus");
+  target.scrollIntoView?.({ block: "center", behavior: "auto" });
+  target.focus?.({ preventScroll: true });
+}
+
+function isEditableTarget(target) {
+  const tagName = String(target?.tagName || "").toLowerCase();
+  return ["input", "textarea", "select"].includes(tagName) || target?.isContentEditable === true;
+}
+
+function focusSearchPreviewResult(direction, activeTarget) {
+  const links = Array.from(document.querySelectorAll("#search-preview a.search-preview-result:not(.unavailable)"));
+  if (!links.length) return false;
+  const currentResult = activeTarget?.closest?.("a.search-preview-result");
+  const currentIndex = currentResult ? links.indexOf(currentResult) : -1;
+  const nextIndex = currentIndex < 0
+    ? direction > 0 ? 0 : links.length - 1
+    : (currentIndex + direction + links.length) % links.length;
+  links[nextIndex].focus();
+  return true;
+}
+
+function handleGlobalShortcut(event) {
+  const searchInput = document.getElementById("global-search");
+  if (!searchInput) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    const isSearchInput = event.target === searchInput;
+    const isPreviewResult = Boolean(event.target?.closest?.("a.search-preview-result"));
+    if ((isSearchInput || isPreviewResult) && focusSearchPreviewResult(event.key === "ArrowDown" ? 1 : -1, event.target)) {
+      event.preventDefault();
+      return;
+    }
+  }
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    if (isEditableTarget(event.target) && event.target !== searchInput) return;
+    event.preventDefault();
+    searchInput.focus();
+    searchInput.select();
+    renderGlobalSearchPreview(parseRoute(), store.getState());
+    return;
+  }
+  if (event.key === "Escape" && (event.target === searchInput || event.target?.closest?.("#search-preview"))) {
+    const preview = document.getElementById("search-preview");
+    if (preview) {
+      preview.innerHTML = "";
+      preview.hidden = true;
+    }
+    searchInput.setAttribute("aria-expanded", "false");
+    searchInput.focus();
+  }
 }
 
 function updateStoredProgress(nextState) {
@@ -356,7 +447,8 @@ function archiveJob(jobId) {
 function handleClick(event) {
   const routeButton = event.target.closest("[data-route]");
   if (routeButton) {
-    navigate(`/${routeButton.dataset.route}`);
+    const routePath = routeButton.dataset.route || "";
+    navigate(routePath.startsWith("/") ? routePath : `/${routePath}`);
     return;
   }
   const action = event.target.closest("[data-action]");
@@ -367,11 +459,17 @@ function handleClick(event) {
     showToast(currentTheme === "dark" ? "已切换到深色主题。" : "已切换到浅色主题。");
     return;
   }
+  if (name === "open-search-result") return;
+  if (name === "retry-search") { navigate(parseRoute()); return; }
+  if (name === "return-route") {
+    navigate(action.dataset.routePath || "/search");
+    return;
+  }
   if (name === "select-course") { store.update((state) => ({ ...state, selectedCourseId: action.dataset.courseId })); return; }
   if (name === "open-course" || name === "open-recent") { openCourse(action.dataset.courseId); return; }
   if (name === "open-section") { openSection(action.dataset.courseId || action.dataset.sectionId, action.dataset.courseId ? action.dataset.sectionId : null); return; }
   if (name === "start-quiz") {
-    quizSession = { quizId: action.dataset.quizId, index: 0, selected: [], checked: false, correct: false, recorded: false };
+    quizSession = { quizId: action.dataset.quizId, index: 0, selected: [], checked: false, correct: false, recorded: false, focusId: null };
     navigate({ name: "quiz", courseId: action.dataset.courseId, sectionId: action.dataset.sectionId, quizId: action.dataset.quizId });
     return;
   }
@@ -405,18 +503,39 @@ function handleClick(event) {
 document.addEventListener("click", handleClick);
 document.addEventListener("change", (event) => {
   if (event.target.id === "upload-files") handleFileUpload(event.target.files);
+  if (event.target.dataset.action !== "search-filter") return;
+  const route = parseRoute();
+  if (route.name !== "search") return;
+  const filterName = event.target.dataset.filterName;
+  const nextRoute = {
+    name: "search",
+    query: route.query,
+    typeFilter: filterName === "type" ? event.target.value : route.type,
+    courseFilter: filterName === "course" ? event.target.value : route.courseId
+  };
+  navigate(nextRoute);
 });
 const globalSearch = document.getElementById("global-search");
 globalSearch.addEventListener("input", (event) => {
-  searchQuery = event.target.value;
-  if (parseRoute().name === "library") render();
+  searchInputValue = event.target.value;
+  renderGlobalSearchPreview(parseRoute(), store.getState());
 });
 globalSearch.addEventListener("keydown", (event) => {
   if (event.key !== "Enter") return;
-  searchQuery = event.target.value;
-  if (parseRoute().name !== "library") navigate({ name: "library" });
-  else render();
+  event.preventDefault();
+  const route = parseRoute();
+  if (!event.target.value.trim()) {
+    renderGlobalSearchPreview(route, store.getState());
+    return;
+  }
+  navigate({
+    name: "search",
+    query: event.target.value,
+    typeFilter: route.name === "search" ? route.type : "",
+    courseFilter: route.name === "search" ? route.courseId : ""
+  });
 });
+document.addEventListener("keydown", handleGlobalShortcut);
 window.addEventListener("hashchange", () => {
   window.scrollTo({ top: 0, behavior: "auto" });
   render();

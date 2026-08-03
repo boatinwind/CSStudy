@@ -21,7 +21,8 @@
             <button class="nav-link" data-route="admin" aria-current="false">内容管理</button>
           </nav>
           <div class="header-tools">
-            <label class="search-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="搜索内容或概念" /></label>
+            <label class="search-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" aria-label="搜索课程、章节或概念" aria-controls="search-preview" aria-expanded="false" placeholder="搜索课程、章节或概念" /></label>
+            <div id="search-preview" hidden></div>
             <button class="theme-toggle utility-button" id="theme-toggle" data-action="toggle-theme" type="button" aria-label="切换主题">◐</button>
           </div>
           <span class="sr-only" id="crumb-label">学习首页</span>
