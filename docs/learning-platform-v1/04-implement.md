@@ -2,7 +2,9 @@
 
 ## 1. 实现结论
 
-本阶段已经完成一个可直接打开的浏览器原型，覆盖学习者端的首页、内容库、当前课程目录、简洁阅读器、正文理解检查和章节测验，以及管理员端的 PDF 内容源、处理队列、审核、发布、归档和失败恢复路径。
+本阶段在既有浏览器原型基础上，严格按 [`03-plan.md`](./03-plan.md) 完成了 Phase 0–8 的本地实现与分层验收：学习者端首页、内容库、当前课程目录、简洁阅读器、正文理解检查和章节测验，以及管理员端的 PDF 内容源、处理队列、审核、发布、归档和失败恢复路径均保留并完成模块化边界整理。
+
+本轮没有进入 Phase 9 生产适配，也没有接入真实数据库、对象存储、PDF/OCR 服务或模型服务；没有新增 PRD 范围外功能。Phase 9 仍受 `02-research.md` 待确认项约束。
 
 产品结构遵循已经确认的减法原则：一级导航只有“学习首页”“内容库”“内容管理”；学习进度只出现在首页“最近学习”表格；知识图谱不再作为独立页面，而是内容库中的“当前课程”目录树；首页不放“今日重点”、连续学习、徽章、排行榜或大面积“正在学习”引导卡。
 
@@ -21,9 +23,17 @@
 | [`app/pi-course-alignment.js`](../../app/pi-course-alignment.js) | 题库 section_id 与真实 source section 的 73 项对齐结果，以及两个补写单元 |
 | [`app/pi-course.js`](../../app/pi-course.js) | pi-book 题库、真实正文和对齐补充内容到课程、学习单元、测验和内容处理任务的运行时映射 |
 | [`app/store.js`](../../app/store.js) | 本地状态读取、保存、版本归一化、课程/发布状态查询 |
-| [`app/app.js`](../../app/app.js) | hash 路由、页面渲染、阅读/测验/上传/审核/发布/归档交互和异常提示 |
+| [`app/app.js`](../../app/app.js) | 路由协调、页面挂载、阅读/测验/上传/审核/发布/归档交互和异常提示 |
+| [`app/router.js`](../../app/router.js) | 标准化 hash 路由、直接 URL、返回路径和页面渲染分派 |
+| [`app/domain/content.js`](../../app/domain/content.js) | 课程、章节、小节、Quiz、学习单元和已发布读取模型 |
+| [`app/domain/learning.js`](../../app/domain/learning.js) | 最近学习、阅读位置、进度、答题记录、题目提交和下一学习单元 |
+| [`app/domain/release.js`](../../app/domain/release.js) | release 可见性、版本上下文、审核、批准、发布和归档规则 |
+| [`app/domain/jobs.js`](../../app/domain/jobs.js) | PDF 校验、处理任务、缺失产物和恢复动作 |
+| [`app/ui/common.js`](../../app/ui/common.js) / [`app/ui/status.js`](../../app/ui/status.js) | HTML 转义、进度/空态/错误态、toast、状态文案和状态样式边界 |
+| [`app/screens/`](../../app/screens/) | 首页、内容库、阅读器、Quiz、内容管理和审核页面渲染 |
 | [`tests/learning-platform-contract.mjs`](../../tests/learning-platform-contract.mjs) | 静态页面契约检查 |
 | [`tests/learning-platform-acceptance.mjs`](../../tests/learning-platform-acceptance.mjs) | 数据边界、状态、无实时网络调用和静态契约汇总检查 |
+| [`tests/learning-platform-data.mjs`](../../tests/learning-platform-data.mjs) | 稳定 ID、课程关系、路由、release、学习状态和题型语义检查 |
 | [`tests/fixtures/`](../../tests/fixtures/) | PDF、损坏 PDF、非 PDF 和审核说明验证夹具 |
 
 ## 3. 功能验收
@@ -38,7 +48,7 @@
 | FR-04 当前课程目录 | 通过 | HTTP 基础显示“请求与响应”目录；点击“用直觉理解概率”和“信息如何被看见”后，目录标题、领域和小节完整替换；没有跨课程节点、连线或独立图谱页面；归档课程目录不再出现在学习路径。 |
 | FR-05 阅读器 | 通过 | 通过目录进入小节，实际看到当前课程目录、正文、定义、例子、关键点和必要误区；阅读页不显示课程领域副标题、英文 AI 标签、概念标签或右侧解释栏；失效小节显示“找不到这段内容”及返回内容库动作；375px 阅读器无横向溢出。 |
 | FR-06 正文整理与理解入口 | 通过 | 定义、例子、关键点和误区直接作为正常正文小节呈现；没有“解释更清楚”“再举一个例子”“为什么重要？”按钮、灰色补充卡或实时生成入口；正文后保留一个理解检查动作。 |
-| FR-07 章节测验 | 通过 | 实际完成概率课程单选、多选、自我判断和场景题；HTTP 课程数据覆盖判断题；提交后只显示正确性和与当前题目直接相关的解释，不显示模板化误区话术或原始 PDF 来源编号；自我判断题点击“查看参考判断”即可提交，不触发未选择答案提示，并以 `answer=null/isCorrect=null` 记录；普通选择题仍需先选答案；完成后进入下一学习单元或结束课程。 |
+| FR-07 章节测验 | 通过 | 实际完成概率课程单选、多选、自我判断和场景题；HTTP 课程数据覆盖判断题；提交后只显示正确性和与当前题目直接相关的解释，不显示模板化误区话术或原始 PDF 来源编号；开放题优先展示题目对应的参考答案，没有完整答案时展示题目对应的答题要点，不展示与题目无关的题型元说明；自我判断题点击“查看参考判断”即可提交，不触发未选择答案提示，并以 `answer=null/isCorrect=null` 记录；普通选择题仍需先选答案；完成后进入下一学习单元或结束课程。 |
 | FR-08 学习进度 | 通过 | 打开小节、完成测验都会更新首页最近学习状态和进度条；刷新页面后概率课程 20% 进度仍保留；保存失败分支会提示“答案已检查，但答题记录暂未保存”或“本次进度暂未保存”，不会伪装成功。 |
 | FR-09 内容上传与处理队列 | 通过 | 有效 PDF 实际经历“正在读取 PDF · 8% / 处理中”到“等待人工审核 / 待审核”；状态边界覆盖待处理、处理中、待审核、已批准、已发布、处理失败、已归档；审核摘要展示章节、概念、术语、解释、例子、要点、误区、测验、来源、版本和更新时间；损坏 PDF、非 PDF、超限和重复内容均形成可追踪失败任务。 |
 | FR-10 审核与发布 | 通过 | 待审核任务可打开抽屉，填写审核说明，退回或批准；批准后只能从“发布版本”进入发布；发布后新课程进入内容库；发布课程可以归档，归档后从学习列表和目录消失。 |
@@ -137,3 +147,57 @@ node --check app/data.js                        PASS
 | 混入检查 | 通过，pi-book 课程和题目数据未混入 CISA/审计题目 |
 
 本次导入没有接入真实服务端、实时模型或全文 PDF 解析；正文与题库已经进入本地在线课程，但源码路径/行号、历史快照、表格、Mermaid、长代码、窄屏和键盘交互仍需按 Gate 2 规则进行人工抽检。
+
+## 10. 本轮按 03-plan 执行记录
+
+| 阶段 | 实际完成 | 阶段检查与结果 |
+| --- | --- | --- |
+| Phase 0 | 增加稳定 ID、课程/章节/小节/Quiz 外键、release、状态和题型契约；修复生成题库将布尔 `false` 参考判断归一为空字符串的问题 | `node tests/learning-platform-data.mjs`、静态契约、行为验收和语法检查通过 |
+| Phase 1 | 增加 `router.js`、通用 UI/状态模块；`app.js` 收敛为协调入口；保留三项一级导航 | 直接打开首页、内容库、阅读器、测验、内容管理和审核 URL；契约与行为检查通过 |
+| Phase 2 | 增加内容读取模型和 release 上下文；学习者读取只使用 published 课程，编号按课程内 published section 连续生成 | CISA 16 章/70 单元、pi-book 33 章/73 单元、课程切换和版本关系检查通过 |
+| Phase 3 | 首页、最近学习和内容库改由 screen/domain 模块渲染；最近学习只由真实 `lastOpenedAt` 推导 | 浏览器验证首页只显示 Pi Agent 与 CISA 真实记录，课程筛选和目录切换通过 |
+| Phase 4 | 阅读器、正文区块、四类普通题型和无选项自我判断题模块化 | 浏览器完成单选题、参考答案/答题要点反馈和下一学习单元入口；没有实时生成请求 |
+| Phase 5 | 进度、阅读位置、QuizAttempt 和 releaseId/releaseVersion 通过 domain 函数更新；显式处理保存失败 | 数据检查验证输入状态不被修改、保存失败返回 `persisted=false` 且当前进度保留；测验返回当前阅读器 |
+| Phase 6 | PDF 类型、大小、文件头、重复源和本地确定性处理任务模块化 | 浏览器有效 PDF 进入处理中/待审核；非 PDF 和重复 PDF 形成失败任务并保留原因 |
+| Phase 7 | 审核说明、批准/退回、发布版本、学习者可见过滤和归档边界完成 | 浏览器实际完成待审核 → 批准 → 发布 → 内容库可见 → 归档 → 内容库隐藏 |
+| Phase 8 | 补充分层数据/静态/行为检查，完成窄屏、桌面和控制台检查，并更新本文件 | 375px 与 1280px 五条主路由均无横向溢出；控制台 error/warn 为空；`git diff --check` 通过 |
+
+### 10.1 本轮自动检查
+
+```text
+node tests/learning-platform-data.mjs       PASS
+node tests/learning-platform-contract.mjs   PASS
+node tests/learning-platform-acceptance.mjs PASS
+node --check app/app.js                      PASS
+node --check app/router.js                   PASS
+node --check app/domain/*.js                 PASS
+node --check app/ui/*.js                     PASS
+node --check app/screens/*.js                PASS
+git diff --check                             PASS
+```
+
+### 10.2 本轮浏览器证据
+
+- 本地静态服务下验证 `#/home`、`#/library`、`#/read/:courseId/:sectionId`、`#/quiz/:courseId/:sectionId/:quizId` 和 `#/admin`。
+- 375px：五条主路由的 `documentWidth`、`bodyWidth` 和 `app-main` 均为 375；无横向溢出。
+- 1280px：五条主路由的 `documentWidth`、`bodyWidth` 均为 1280；主区域宽度为 1036；无横向溢出。
+- 主流程：CISA 课程切换 → 01/70 阅读器 → 单项选择反馈 → 自我判断无选项提交 → 返回当前阅读器 → 首页最近学习。
+- 内容流程：有效 PDF → 处理中 → 待审核 → 审核说明 → 批准 → 发布 → 内容库可见 → 归档 → 学习者不可见。
+- 控制台：浏览器读取的 error/warn 日志为空。
+- 键盘：页面交互控件继续使用原生 `button`、`input`、`textarea` 并保留 `:focus-visible` 样式；本轮在 in-app browser 中尝试连续 Tab 时，焦点事件在页面重渲染后无法稳定被工具观测，因此真实 GUI 键盘连续导航仍是发布前待补证据，不能写成已完全通过。
+
+### 10.3 未完成项与边界
+
+1. Phase 9 未启动：Research 中的生产部署、远程数据库、对象存储、PDF/OCR、模型供应商、权限和队列策略仍未全部确认。
+2. 本轮没有把 `localStorage`、本地 PDF 文件头校验或确定性任务演示描述成生产能力。
+3. 不新增聊天 AI、知识图谱、游戏化统计、真实全局搜索、普通学习者自动生成课程或其他 PRD 外功能。
+
+### 10.4 本轮开放题反馈修订
+
+- [`app/pi-course-reflections.js`](../../app/pi-course-reflections.js) 为 pi-book 的 14 道开放题补充正文对应的四类答题要点：工程问题、关键机制、设计取舍和不适用边界；内容取自各学习单元已接入的真实正文，不再用统一模板代替答案。
+- [`app/pi-course.js`](../../app/pi-course.js) 将答题要点作为题目运行时数据的一部分；已有真实答案的 CISA 开放题继续使用 `correctAnswer`。
+- [`app/screens/quiz.js`](../../app/screens/quiz.js) 优先渲染“参考答案”，没有完整答案时渲染“答题要点”，并过滤“这是无选项理解检查题……”等与题目无关的元说明。
+- [`app/styles.css`](../../app/styles.css) 增加答题要点列表的阅读样式。
+- [`tests/learning-platform-data.mjs`](../../tests/learning-platform-data.mjs) 和 [`tests/learning-platform-acceptance.mjs`](../../tests/learning-platform-acceptance.mjs) 增加真实答案/要点及无模板说明断言。
+
+本轮检查结果：数据、静态契约、行为验收、语法检查和 `git diff --check` 均通过；本地浏览器实际打开第 50 学习单元并点击“查看参考判断”，页面显示四条题目对应的答题要点，未显示无关说明。

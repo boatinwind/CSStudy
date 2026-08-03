@@ -72,7 +72,7 @@ function normalizeQuestion(question) {
     prompt: question.question,
     options,
     correct: answerIndex >= 0 ? [answerIndex] : [],
-    correctAnswer: isReflection ? String(question.correct_answer || "") : "",
+    correctAnswer: isReflection ? String(question.correct_answer ?? "") : "",
     explanation: question.explanation || "回到本段内容，检查这个判断与业务目标、风险和控制之间的关系。",
     misconception: question.misconception || "",
     reference: "",

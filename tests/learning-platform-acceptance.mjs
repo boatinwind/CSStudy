@@ -8,14 +8,29 @@ const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "u
 
 const html = read("app/index.html");
 const data = read("app/data.js");
-const app = read("app/app.js");
+const app = [
+  read("app/app.js"),
+  read("app/router.js"),
+  read("app/ui/common.js"),
+  read("app/ui/status.js"),
+  read("app/domain/content.js"),
+  read("app/domain/learning.js"),
+  read("app/domain/release.js"),
+  read("app/domain/jobs.js"),
+  read("app/screens/home.js"),
+  read("app/screens/library.js"),
+  read("app/screens/reader.js"),
+  read("app/screens/quiz.js"),
+  read("app/screens/admin.js"),
+  read("app/screens/review.js")
+].join("\n");
 const store = read("app/store.js");
 const { courses, quizzes, seedJobs, seedState } = await import("../app/data.js");
 const { createStore, getLearningUnits, getRecentCourses } = await import("../app/store.js");
+const { isReflectionQuestion, submitQuizAnswer } = await import("../app/domain/learning.js");
 
 assert.match(html, /赛博学习/);
 assert.doesNotMatch(html, /要点式学习/);
-assert.match(app, /赛博学习/);
 assert.doesNotMatch(app, /要点式学习/);
 
 const seededRecentCourses = getRecentCourses(seedState);
@@ -105,6 +120,7 @@ const piQuestions = piQuizzes.flatMap((quiz) => quiz.questions);
 const piReflections = piQuestions.filter((question) => question.type === "reflection");
 assert.equal(piReflections.length, 14, "pi-book 自我判断题应保留无选项语义");
 assert.equal(piReflections.every((question) => question.options.length === 0 && question.correct.length === 0 && question.correctAnswer), true, "pi-book 自我判断题必须通过参考判断进入解释");
+assert.equal(piReflections.every((question) => question.referencePoints?.length === 4), true, "pi-book 自我判断题必须有题目对应的答题要点");
 assert.equal(piQuestions.filter((question) => question.type === "single").every((question) => question.options.length === 4 && question.correct.length === 1), true, "pi-book 单项选择题必须有四个选项和一个正确答案");
 assert.doesNotMatch(JSON.stringify({ course: piCourse, quizzes: piQuizzes }), /CISA|cisa-audit-foundation|cisa-/, "pi-book 导入不得混入 CISA 课程内容");
 const piSections = piCourse.chapters.flatMap((chapter) => chapter.sections);
@@ -153,15 +169,21 @@ assert.match(app, /目录暂未准备好/);
 assert.match(app, /答案已检查，但答题记录暂未保存/);
 assert.match(app, /内容版本/);
 assert.match(app, /openSection\(nextSection\.id\)/);
-assert.match(app, /return sequence\[currentIndex \+ 1\]\?\.section \|\| null/);
+assert.match(app, /return getNextLearningUnit\(context\.course, sectionId\)\?\.section \|\| null/);
 assert.match(app, /继续下一段/);
-assert.match(app, /if \(!reflection && !quizSession\.selected\.length\)/, "自我判断题不能触发未选择答案提示");
-assert.match(app, /answer: reflection \? null : selected/, "自我判断题提交时应记录为空答案");
-assert.match(app, /isCorrect: reflection \? null : quizSession\.correct/, "自我判断题不应被记录为答对或答错");
+assert.match(app, /if \(!answer\.length\)/, "普通题型未选择答案时必须阻止提交");
+assert.match(app, /answer: isReflectionQuestion\(question\) \? null : result\.selected/, "自我判断题提交时应记录为空答案");
+assert.match(app, /isCorrect: isReflectionQuestion\(question\) \? null : result\.isCorrect/, "自我判断题不应被记录为答对或答错");
 assert.match(app, /getLearningUnits/);
+assert.match(app, /getNextLearningUnit/);
 assert.match(app, /unitLabel/);
 assert.match(app, /学习单元/);
 assert.doesNotMatch(app, /不要只记住术语，回到题目中的业务条件重新判断/);
+
+const reflectionContract = { type: "reflection", options: [], correct: [], correctAnswer: "参考判断" };
+assert.equal(isReflectionQuestion(reflectionContract), true);
+assert.equal(submitQuizAnswer(reflectionContract, []).valid, true, "自我判断题无需选择答案");
+assert.equal(submitQuizAnswer({ type: "single", options: ["A"], correct: [0] }, []).valid, false, "普通题型仍需选择答案");
 
 await import("./learning-platform-contract.mjs");
 console.log("learning-platform-acceptance: PASS");

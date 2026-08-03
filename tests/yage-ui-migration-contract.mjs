@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8");
+
+const html = read("app/index.html");
+const css = read("app/styles.css");
+const app = read("app/app.js");
+const screens = [
+  "app/screens/home.js",
+  "app/screens/library.js",
+  "app/screens/reader.js",
+  "app/screens/quiz.js",
+  "app/screens/admin.js",
+  "app/screens/review.js"
+].map(read).join("\n");
+
+assert.match(html, /class="site-header"/, "生产壳层必须使用顶部 Header");
+assert.match(html, /class="primary-nav"/, "生产壳层必须有共享主导航");
+assert.equal((html.match(/data-route="/g) || []).length, 3, "一级导航必须只有三个入口");
+for (const route of ["home", "library", "admin"]) assert.match(html, new RegExp(`data-route="${route}"`));
+assert.doesNotMatch(html, /class="sidebar"/, "生产壳层不得保留旧 Sidebar");
+assert.match(html, /id="app-main"/);
+
+assert.match(css, /--paper:\s*#f8f9fb/);
+assert.match(css, /--accent:\s*#2547e0/);
+assert.match(css, /--font-body/);
+assert.match(css, /--font-mono/);
+assert.match(css, /\.site-header/);
+assert.match(css, /\.primary-nav/);
+assert.match(css, /\[data-theme="dark"\]/);
+assert.match(css, /@media \(max-width: 620px\)/);
+assert.doesNotMatch(css, /--accent:\s*#c9523e/, "不得残留旧陶土红主色令牌");
+assert.doesNotMatch(css, /linear-gradient|backdrop-filter/, "不得引入渐变或玻璃效果");
+
+assert.match(app, /renderShell/);
+assert.match(app, /data-action/);
+assert.match(screens, /escapeHtml/);
+assert.match(screens, /data-action="open-section"/);
+assert.match(screens, /data-action="start-quiz"/);
+assert.match(screens, /data-action="approve-job"/);
+assert.match(screens, /data-action="publish-job"/);
+assert.doesNotMatch(screens, /PROTOTYPE|合成数据|AI 头像|Ask AI/);
+
+console.log("yage-ui-migration-contract: PASS");

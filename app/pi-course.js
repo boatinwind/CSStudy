@@ -1,6 +1,7 @@
 import { piQuizBank } from "./pi-course-quiz-bank.js";
 import { piFullCourse } from "./pi-course-full.js";
 import { piCourseAlignment } from "./pi-course-alignment.js";
+import { piReflectionReferencePoints } from "./pi-course-reflections.js";
 
 const quizTypeMap = {
   single_choice: { type: "single", label: "单项选择" },
@@ -40,6 +41,9 @@ const toQuestion = (quiz) => {
     options: Array.isArray(quiz.options) ? quiz.options : [],
     correct,
     correctAnswer: quiz.correctAnswer || "",
+    referencePoints: mappedType.type === "reflection"
+      ? piReflectionReferencePoints[quiz.section_id] || []
+      : [],
     explanation: quiz.explanation,
     misconception: "",
     reference: sourceSummary(quiz),

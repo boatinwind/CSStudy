@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>赛博学习 · 首页原型</title>
+    <style>
+      :root {
+        --paper: #f8f9fb;
+        --paper-2: #eef0f4;
+        --paper-3: #e5e8ee;
+        --ink: #14161c;
+        --ink-soft: #545b67;
+        --ink-faint: #878e9c;
+        --rule: #e1e4ea;
+        --rule-soft: #edeff3;
+        --accent: #2547e0;
+        --accent-ink: #1f3bc4;
+        --accent-wash: #e3e7fb;
+        --font-body: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+        --font-cjk: "Noto Sans SC", "IBM Plex Sans", system-ui, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+        --maxw-wide: 1140px;
+        --maxw-feed: 960px;
+        --radius: 6px;
+      }
+
+      [data-theme="dark"] {
+        --paper: #0d0f14;
+        --paper-2: #161922;
+        --paper-3: #1d212b;
+        --ink: #e7e9ef;
+        --ink-soft: #9aa2b1;
+        --ink-faint: #6a7280;
+        --rule: #242936;
+        --rule-soft: #191d27;
+        --accent: #8298ff;
+        --accent-ink: #93a5ff;
+        --accent-wash: #171b2e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--paper);
+        color: var(--ink);
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button,
+      input {
+        color: inherit;
+        font: inherit;
+      }
+
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+
+      .site-header {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+        width: min(var(--maxw-wide), calc(100% - 48px));
+        min-height: 72px;
+        margin: 0 auto;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 10px;
+        font-family: var(--font-cjk);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.2px;
+      }
+
+      .brand-mark {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 5px 0 0 color-mix(in srgb, var(--accent) 28%, transparent);
+      }
+
+      .brand-note {
+        margin-left: 2px;
+        color: var(--ink-faint);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+
+      .primary-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .nav-link,
+      .utility-button {
+        border-radius: var(--radius);
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        letter-spacing: 0.15px;
+        line-height: 1;
+        padding: 9px 11px;
+        transition: background-color 150ms ease, color 150ms ease;
+      }
+
+      .nav-link:hover,
+      .utility-button:hover {
+        background: var(--paper-2);
+        color: var(--ink);
+      }
+
+      .nav-link[aria-current="page"] {
+        background: var(--accent-wash);
+        color: var(--accent-ink);
+      }
+
+      .header-tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 190px;
+        border: 1px solid var(--rule);
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--ink-faint);
+        padding: 6px 10px;
+      }
+
+      .search-icon {
+        flex: 0 0 auto;
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .search input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--font-cjk);
+        font-size: 12px;
+      }
+
+      .search input::placeholder {
+        color: var(--ink-faint);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        background: transparent;
+        color: var(--ink-soft);
+        font-family: var(--font-mono);
+        font-size: 14px;
+      }
+
+      .page-shell {
+        width: min(var(--maxw-feed), calc(100% - 48px));
+        margin: 0 auto;
+        padding: 34px 0 88px;
+      }
+
+      .prototype-notice {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 62px;
+        color: var(--ink-faint);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.25px;
+      }
+
+      .notice-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .home-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 235px;
+        gap: 56px;
+        align-items: end;
+        margin-bottom: 74px;
+      }
+
+      .eyebrow,
+      .mono-label,
+      .section-kicker,
+      .row-index,
+      .row-date,
+      .status-label,
+      .focus-label,
+      .prototype-note {
+        color: var(--ink-faint);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.35px;
+        line-height: 1.5;
+        text-transform: uppercase;
+      }
+
+      .eyebrow {
+        margin-bottom: 13px;
+        color: var(--accent-ink);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-cjk);
+        letter-spacing: -0.7px;
+      }
+
+      h1 {
+        max-width: 690px;
+        margin-bottom: 18px;
+        font-size: clamp(35px, 5vw, 50px);
+        font-weight: 650;
+        letter-spacing: -1.7px;
+        line-height: 1.16;
+      }
+
+      .hero-lead {
+        max-width: 585px;
+        margin-bottom: 0;
+        color: var(--ink-soft);
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .hero-aside {
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
+      }
+
+      .hero-aside p {
+        margin: 12px 0 0;
+        color: var(--ink-soft);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .hero-aside strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .feed-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 62px;
+        align-items: start;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: 15px;
+      }
+
+      .section-head h2 {
+        margin-bottom: 0;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .section-count {
+        color: var(--ink-faint);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        white-space: nowrap;
+      }
+
+      .learning-list {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .learning-row {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) 116px;
+        gap: 21px;
+        align-items: start;
+        min-height: 184px;
+        border-bottom: 1px solid var(--rule-soft);
+        padding: 27px 0 25px;
+        transition: background-color 150ms ease;
+      }
+
+      .learning-row:last-child {
+        border-bottom: 0;
+      }
+
+      .learning-row.is-selected {
+        background: var(--accent-wash);
+      }
+
+      .row-index {
+        padding-top: 3px;
+        color: var(--accent-ink);
+      }
+
+      .row-content {
+        min-width: 0;
+      }
+
+      .row-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 13px;
+        margin-bottom: 9px;
+      }
+
+      .row-domain {
+        color: var(--accent-ink);
+      }
+
+      .row-date {
+        color: var(--ink-faint);
+      }
+
+      .row-title {
+        display: inline;
+        margin: 0;
+        border-bottom: 1px solid transparent;
+        background: transparent;
+        color: var(--ink);
+        font-family: var(--font-cjk);
+        font-size: 22px;
+        font-weight: 620;
+        letter-spacing: -0.55px;
+        line-height: 1.35;
+        text-align: left;
+        transition: border-color 150ms ease, color 150ms ease;
+      }
+
+      .row-title:hover {
+        border-color: currentColor;
+        color: var(--accent-ink);
+      }
+
+      .row-summary {
+        max-width: 590px;
+        margin: 12px 0 15px;
+        color: var(--ink-soft);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      .row-state {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink-faint);
+        font-size: 12px;
+      }
+
+      .state-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .state-dot.muted {
+        background: var(--ink-faint);
+      }
+
+      .row-side {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding-top: 30px;
+      }
+
+      .progress-track {
+        display: block;
+        width: 100%;
+        height: 3px;
+        background: var(--paper-3);
+      }
+
+      .progress-value {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+      }
+
+      .progress-copy {
+        display: flex;
+        justify-content: space-between;
+        color: var(--ink-faint);
+        font-family: var(--font-mono);
+        font-size: 10px;
+      }
+
+      .row-action,
+      .inline-link {
+        align-self: flex-start;
+        background: transparent;
+        color: var(--accent-ink);
+        font-family: var(--font-cjk);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 0;
+      }
+
+      .row-action::after,
+      .inline-link::after {
+        content: "  →";
+        font-family: var(--font-mono);
+        font-weight: 400;
+      }
+
+      .row-action:hover,
+      .inline-link:hover {
+        color: var(--ink);
+      }
+
+      .continue-note {
+        border-top: 1px solid var(--rule);
+        padding-top: 14px;
+      }
+
+      .focus-label {
+        display: block;
+        color: var(--accent-ink);
+      }
+
+      .focus-title {
+        margin: 18px 0 12px;
+        font-family: var(--font-cjk);
+        font-size: 19px;
+        font-weight: 620;
+        letter-spacing: -0.35px;
+        line-height: 1.45;
+      }
+
+      .focus-copy {
+        margin-bottom: 18px;
+        color: var(--ink-soft);
+        font-size: 13px;
+        line-height: 1.8;
+      }
+
+      .focus-meta {
+        display: grid;
+        gap: 8px;
+        border-top: 1px solid var(--rule-soft);
+        border-bottom: 1px solid var(--rule-soft);
+        margin-bottom: 17px;
+        padding: 12px 0;
+      }
+
+      .focus-meta-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--ink-faint);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+      }
+
+      .focus-meta-row strong {
+        color: var(--ink-soft);
+        font-weight: 500;
+      }
+
+      .library-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 18px;
+        border-top: 1px solid var(--rule);
+        margin-top: 68px;
+        padding-top: 14px;
+      }
+
+      .library-line p {
+        margin: 0;
+        color: var(--ink-faint);
+        font-size: 13px;
+      }
+
+      .library-line .section-kicker {
+        color: var(--ink-soft);
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 2;
+        max-width: min(340px, calc(100vw - 48px));
+        border: 1px solid var(--rule);
+        border-radius: var(--radius);
+        background: var(--paper-2);
+        box-shadow: 0 8px 30px rgba(20, 22, 30, 0.08);
+        color: var(--ink-soft);
+        font-size: 12px;
+        line-height: 1.6;
+        padding: 11px 14px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity 150ms ease, transform 150ms ease;
+      }
+
+      .toast.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .is-hidden {
+        display: none;
+      }
+
+      @media (max-width: 860px) {
+        .header-inner {
+          flex-wrap: wrap;
+          gap: 8px 20px;
+          padding: 12px 0;
+        }
+
+        .header-tools {
+          width: 100%;
+          margin-left: 0;
+        }
+
+        .search {
+          flex: 1;
+        }
+
+        .home-hero,
+        .feed-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .home-hero {
+          gap: 28px;
+          margin-bottom: 56px;
+        }
+
+        .hero-aside {
+          max-width: 440px;
+        }
+
+        .continue-note {
+          max-width: 440px;
+          margin-top: 22px;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .header-inner,
+        .page-shell {
+          width: min(100% - 32px, var(--maxw-wide));
+        }
+
+        .primary-nav {
+          width: 100%;
+          overflow-x: auto;
+          padding-bottom: 2px;
+        }
+
+        .nav-link {
+          white-space: nowrap;
+        }
+
+        .page-shell {
+          padding-top: 24px;
+        }
+
+        .prototype-notice {
+          margin-bottom: 42px;
+        }
+
+        h1 {
+          font-size: 36px;
+        }
+
+        .section-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 5px;
+        }
+
+        .learning-row {
+          grid-template-columns: 28px minmax(0, 1fr);
+          gap: 14px;
+          min-height: 0;
+          padding: 22px 0;
+        }
+
+        .row-side {
+          grid-column: 2;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 12px;
+          padding-top: 0;
+        }
+
+        .progress-copy {
+          grid-column: 1 / -1;
+        }
+
+        .library-line {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 9px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Prototype only: synthetic preview data; this file does not modify the production app. -->
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#home" aria-label="赛博学习首页">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>赛博学习</span>
+          <span class="brand-note">study / field</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="主导航">
+          <a class="nav-link" href="#home" aria-current="page" data-nav="home">学习首页</a>
+          <a class="nav-link" href="#library" data-nav="library">内容库</a>
+          <a class="nav-link" href="#admin" data-nav="admin">内容管理</a>
+        </nav>
+
+        <div class="header-tools">
+          <label class="search" aria-label="搜索课程">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="course-search" type="search" placeholder="搜索内容或概念" autocomplete="off" />
+          </label>
+          <button class="theme-toggle utility-button" id="theme-toggle" type="button" aria-label="切换主题" title="切换主题">◐</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-shell" id="home">
+      <div class="prototype-notice"><span class="notice-dot" aria-hidden="true"></span>PROTOTYPE / 合成数据 · 仅用于视觉确认</div>
+
+      <section class="home-hero" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow">学习空间 · 内容优先</div>
+          <h1 id="page-title">从上次停下的地方，继续理解。</h1>
+          <p class="hero-lead">把复杂知识拆成可以阅读、判断和回看的学习路径。首页只保留下一步真正需要的内容。</p>
+        </div>
+        <aside class="hero-aside">
+          <div class="section-kicker">HOME / 01</div>
+          <p><strong>当前原型方向</strong><br />用一份工程学习笔记的节奏，替代 Dashboard 式的信息堆叠。</p>
+        </aside>
+      </section>
+
+      <div class="feed-layout">
+        <section aria-labelledby="recent-title">
+          <div class="section-head">
+            <h2 id="recent-title">最近学习</h2>
+            <span class="section-count" id="result-count">2 条记录 · 按最近打开</span>
+          </div>
+
+          <div class="learning-list" id="learning-list">
+            <article class="learning-row is-selected" data-course="pi" data-search="pi coding agent 架构 决策">
+              <div class="row-index">01</div>
+              <div class="row-content">
+                <div class="row-meta">
+                  <span class="mono-label row-domain">CODING AGENT</span>
+                  <span class="row-date">02 AUG 2026</span>
+                </div>
+                <button class="row-title" type="button" data-select-course="pi">pi 的设计艺术：构建生产级 Coding Agent 的架构决策</button>
+                <p class="row-summary">从上下文、工具调用到会话边界，沿着真实的工程取舍理解 Agent 为什么这样组织。</p>
+                <div class="row-state"><span class="state-dot" aria-hidden="true"></span><span>正在阅读 · 继续第 22 章</span></div>
+              </div>
+              <div class="row-side">
+                <div>
+                  <span class="progress-track" aria-label="学习进度 33%"><span class="progress-value" style="width: 33%"></span></span>
+                  <div class="progress-copy"><span>进度</span><span>33%</span></div>
+                </div>
+                <button class="row-action" type="button" data-continue-course="pi">继续阅读</button>
+              </div>
+            </article>
+
+            <article class="learning-row" data-course="cisa" data-search="cisa 信息系统 审计 授权 风险">
+              <div class="row-index">02</div>
+              <div class="row-content">
+                <div class="row-meta">
+                  <span class="mono-label row-domain">INFORMATION AUDIT</span>
+                  <span class="row-date">01 AUG 2026</span>
+                </div>
+                <button class="row-title" type="button" data-select-course="cisa">CISA 信息系统审计基础与实务</button>
+                <p class="row-summary">从审计授权、风险判断和控制证据出发，建立一套能够落到实际工作的审计框架。</p>
+                <div class="row-state"><span class="state-dot muted" aria-hidden="true"></span><span>稍后继续 · 已读到第 1 单元</span></div>
+              </div>
+              <div class="row-side">
+                <div>
+                  <span class="progress-track" aria-label="学习进度 8%"><span class="progress-value" style="width: 8%"></span></span>
+                  <div class="progress-copy"><span>进度</span><span>08%</span></div>
+                </div>
+                <button class="row-action" type="button" data-continue-course="cisa">继续阅读</button>
+              </div>
+            </article>
+
+            <p class="is-hidden" id="empty-search">没有匹配的学习记录。试试课程名称、领域或概念。</p>
+          </div>
+
+          <div class="library-line">
+            <div>
+              <div class="section-kicker">LIBRARY / ALL COURSES</div>
+              <p>从内容库进入完整课程、章节和学习状态。</p>
+            </div>
+            <a class="inline-link" href="#library" data-nav="library">查看内容库</a>
+          </div>
+        </section>
+
+        <aside class="continue-note" aria-labelledby="continue-title">
+          <span class="focus-label">CONTINUE FROM HERE</span>
+          <h2 class="focus-title" id="continue-title">pi 的设计艺术：构建生产级 Coding Agent 的架构决策</h2>
+          <p class="focus-copy" id="continue-copy">从当前章节继续，先看清上下文如何进入一次 Agent 循环，再回到测验检验理解。</p>
+          <div class="focus-meta">
+            <div class="focus-meta-row"><span>章节</span><strong id="focus-chapter">22 / 33</strong></div>
+            <div class="focus-meta-row"><span>状态</span><strong id="focus-status">正在阅读</strong></div>
+            <div class="focus-meta-row"><span>下一步</span><strong id="focus-next">阅读本节</strong></div>
+          </div>
+          <button class="inline-link" type="button" id="focus-action">继续阅读</button>
+        </aside>
+      </div>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const root = document.documentElement;
+      const rows = [...document.querySelectorAll(".learning-row")];
+      const toast = document.querySelector("#toast");
+      const courseData = {
+        pi: {
+          title: "pi 的设计艺术：构建生产级 Coding Agent 的架构决策",
+          copy: "从当前章节继续，先看清上下文如何进入一次 Agent 循环，再回到测验检验理解。",
+          chapter: "22 / 33",
+          status: "正在阅读",
+          next: "阅读本节"
+        },
+        cisa: {
+          title: "CISA 信息系统审计基础与实务",
+          copy: "从审计授权与审计计划开始，逐步建立风险、控制和证据之间的判断关系。",
+          chapter: "01 / 70",
+          status: "稍后继续",
+          next: "回到上次位置"
+        }
+      };
+
+      let toastTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2400);
+      }
+
+      function selectCourse(courseId) {
+        const course = courseData[courseId];
+        if (!course) return;
+        rows.forEach((row) => row.classList.toggle("is-selected", row.dataset.course === courseId));
+        document.querySelector("#continue-title").textContent = course.title;
+        document.querySelector("#continue-copy").textContent = course.copy;
+        document.querySelector("#focus-chapter").textContent = course.chapter;
+        document.querySelector("#focus-status").textContent = course.status;
+        document.querySelector("#focus-next").textContent = course.next;
+      }
+
+      document.querySelectorAll("[data-select-course]").forEach((button) => {
+        button.addEventListener("click", () => selectCourse(button.dataset.selectCourse));
+      });
+
+      document.querySelectorAll("[data-continue-course]").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectCourse(button.dataset.continueCourse);
+          showToast("原型动作：将从上次位置打开阅读器。");
+        });
+      });
+
+      document.querySelector("#focus-action").addEventListener("click", () => {
+        showToast("原型动作：将从当前选中的课程继续阅读。");
+      });
+
+      document.querySelector("#theme-toggle").addEventListener("click", () => {
+        const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = nextTheme;
+        showToast(nextTheme === "dark" ? "已切换到深色主题。" : "已切换到浅色主题。");
+      });
+
+      document.querySelector("#course-search").addEventListener("input", (event) => {
+        const query = event.target.value.trim().toLowerCase();
+        let visibleCount = 0;
+        rows.forEach((row) => {
+          const matches = !query || row.dataset.search.includes(query);
+          row.classList.toggle("is-hidden", !matches);
+          if (matches) visibleCount += 1;
+        });
+        document.querySelector("#empty-search").classList.toggle("is-hidden", visibleCount !== 0);
+        document.querySelector("#result-count").textContent = query
+          ? `${visibleCount} 条匹配 · 原型搜索`
+          : "2 条记录 · 按最近打开";
+      });
+
+      document.querySelectorAll("[data-nav]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          if (link.dataset.nav === "home") return;
+          event.preventDefault();
+          showToast("原型范围暂只展示首页，这里保留真实产品入口。");
+        });
+      });
+    </script>
+  </body>
+</html>

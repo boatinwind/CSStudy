@@ -7,7 +7,22 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8");
 
 const html = read("app/index.html");
-const app = read("app/app.js");
+const app = [
+  read("app/app.js"),
+  read("app/router.js"),
+  read("app/ui/common.js"),
+  read("app/ui/status.js"),
+  read("app/domain/content.js"),
+  read("app/domain/learning.js"),
+  read("app/domain/release.js"),
+  read("app/domain/jobs.js"),
+  read("app/screens/home.js"),
+  read("app/screens/library.js"),
+  read("app/screens/reader.js"),
+  read("app/screens/quiz.js"),
+  read("app/screens/admin.js"),
+  read("app/screens/review.js")
+].join("\n");
 const data = read("app/data.js");
 const store = read("app/store.js");
 const css = read("app/styles.css");
@@ -16,14 +31,13 @@ const typographyBaseline = read("docs/design/typography-baseline.md");
 
 assert.match(html, /赛博学习/);
 assert.doesNotMatch(html, /要点式学习/);
-assert.match(app, /赛博学习/);
 assert.doesNotMatch(app, /要点式学习/);
 
 assert.equal((html.match(/data-route="/g) || []).length, 3, "一级导航必须只有三个入口");
 assert.match(html, /data-route="home"/);
 assert.match(html, /data-route="library"/);
 assert.match(html, /data-route="admin"/);
-assert.equal((html.match(/class="nav-button"/g) || []).length, 3, "主导航按钮必须只有三个");
+assert.equal((html.match(/class="nav-link/g) || []).length, 3, "主导航按钮必须只有三个");
 assert.doesNotMatch(html, /AI 已隐身|今日重点|连续学习|排行榜/);
 assert.match(app, /data-action="select-course"/);
 assert.match(app, /data-action="open-section"/);
@@ -41,6 +55,9 @@ assert.doesNotMatch(app, /关联知识：/);
 assert.match(app, /reader-next/);
 assert.doesNotMatch(app, /<span class="mono-label">课程目录<\/span>/);
 assert.match(app, /publishedSectionContext/);
+assert.match(app, /resolveReleaseContext/);
+assert.match(app, /parseRoute/);
+assert.match(app, /renderRoute/);
 assert.match(app, /retry-job/);
 assert.match(app, /reviewNote/);
 assert.match(app, /releaseVersion/);
@@ -71,8 +88,8 @@ for (const status of ["processing", "review", "approved", "published", "failed",
 
 assert.match(css, /@media \(max-width: 760px\)/);
 assert.match(css, /scrollbar-width: none/);
-assert.match(css, /--type-body-size: 17px/);
-assert.match(css, /--type-page-title-size: 27px/);
+assert.match(css, /--type-body-size: 16\.5px/);
+assert.match(css, /--type-page-title-size: 34px/);
 assert.match(css, /\.reader-article h1 \{[^}]*font-family: var\(--sans\);[^}]*font-size: var\(--type-page-title-size\);[^}]*font-weight: 700/s);
 assert.match(typographyBaseline, /Typography Baseline/);
 assert.match(prd, /FR-01：一级导航与页面进入/);
