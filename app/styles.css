@@ -73,7 +73,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
 .search-box input::placeholder { color: var(--ink-faint); }
 .search-preview { position: absolute; top: calc(100% + 9px); right: 40px; z-index: 15; width: min(480px, 46vw); overflow: hidden; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
-.search-overlay { position: fixed; top: 20px; right: auto; bottom: auto; left: 50%; width: min(640px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); margin: 0; padding: 0; transform: translateX(-50%); border: 1px solid var(--rule); border-radius: calc(var(--radius) + 2px); background: var(--paper); color: var(--ink); box-shadow: 0 24px 80px rgba(20, 22, 30, .18); }
+.search-overlay { position: fixed; inset: 20px auto auto 50%; width: min(640px, calc(100vw - 32px)); max-width: none; max-height: calc(100vh - 32px); margin: 0; padding: 0; transform: translateX(-50%); border: 1px solid var(--rule); border-radius: calc(var(--radius) + 2px); background: var(--paper); color: var(--ink); box-shadow: 0 24px 80px rgba(20, 22, 30, .18); }
 .search-overlay::backdrop { background: rgba(20, 22, 30, .38); }
 .search-overlay-panel { display: flex; flex-direction: column; position: relative; min-height: 0; max-height: calc(100vh - 32px); padding: 12px; overflow: hidden; }
 .search-overlay-box { width: 100%; background: var(--paper-2); }
@@ -438,7 +438,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .search-trigger { flex: 1; width: auto; max-width: none; }
   .search-box { flex: 1; width: auto; max-width: none; }
   .search-preview { top: calc(100% + 7px); right: 39px; width: calc(100% - 39px); }
-  .search-overlay { top: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
+  .search-overlay { inset: 12px auto auto 50%; width: calc(100vw - 24px); max-height: calc(100vh - 24px); }
   .search-overlay-panel { max-height: calc(100vh - 24px); padding: 10px; }
   .search-overlay-panel .search-preview { max-height: calc(100vh - 96px); }
   .screen { padding: 31px 16px 60px; }
