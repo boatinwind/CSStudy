@@ -53,7 +53,9 @@ assert.doesNotMatch(css, /\.course-record\.selected/, "内容库课程行不保�
 assert.doesNotMatch(screens, /内容空间 · 已发布|data-action="filter"|filter-chip/, "内容库不显示领域筛选标签");
 assert.doesNotMatch(app, /activeFilter|搜索功能将在后续版本开放/, "搜索不再是占位提示");
 assert.doesNotMatch(screens, /内容空间 · 处理与发布|CONTENT SOURCE|PIPELINE/, "管理页不显示多余眉题或英文标签");
-assert.match(css, /\.upload-controls \.primary-button \{ display: inline-flex; align-items: center;/, "上传按钮文字必须垂直居中");
+assert.match(css, /\.upload-controls \.primary-button \{ display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 38px;/, "上传按钮文字必须垂直居中");
+assert.match(css, /\.upload-controls \.primary-button[^}]*font-size: 12px;/, "上传按钮文字字号必须清晰可读");
+assert.match(screens, /<span>上传 PDF<\/span><span aria-hidden="true">＋<\/span>/, "上传按钮文字和图标必须分开对齐");
 assert.doesNotMatch(screens, /PROTOTYPE|合成数据|AI 头像|Ask AI/);
 
 console.log("yage-ui-migration-contract: PASS");

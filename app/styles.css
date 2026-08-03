@@ -369,7 +369,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .upload-panel h3 { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
 .upload-panel p { max-width: 520px; margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.8; }
 .upload-controls { align-self: center; }
-.upload-controls .primary-button { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 10px; }
+.upload-controls .primary-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 38px; padding: 0 16px; gap: 6px; border-radius: var(--radius); font-family: var(--font-mono); font-size: 12px; line-height: 1; }
 .admin-toolbar { align-items: end; margin-top: 58px; padding-bottom: 17px; border-bottom: 1px solid var(--rule); }
 .admin-toolbar h2 { margin-top: 8px; }
 .admin-table { margin-top: 0; border-top: 0; }
