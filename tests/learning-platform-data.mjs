@@ -5,7 +5,7 @@ import { getPublishedCourses, publishedSectionContext, validatePublishedRelease,
 import { approveJob, archiveRelease, canApprove, canPublish, publishRelease, resolveReleaseContext } from "../app/domain/release.js";
 import { getCourseProgress, getNextLearningUnit, getRecentLearning, openSection, recordQuizAttempt, saveSectionProgress, submitQuizAnswer } from "../app/domain/learning.js";
 import { formatRoute, getReturnRoute, parseRoute } from "../app/router.js";
-import { matchesCourseSearch, renderLibrary } from "../app/screens/library.js";
+import { matchesCourseSearch, renderCourseOutline, renderLibrary } from "../app/screens/library.js";
 import { getReflectionGuidance, renderQuiz } from "../app/screens/quiz.js";
 import { renderReader } from "../app/screens/reader.js";
 
@@ -114,6 +114,9 @@ const cisaReaderHtml = renderReader({ state: seedState, route: { name: "reader",
 assert.match(cisaReaderHtml, /审计章程/);
 assert.match(cisaReaderHtml, /理解检查/);
 assert.match(renderLibrary({ state: seedState }), /CISA 信息系统审计基础与实务/);
+const cisaOutlineHtml = renderCourseOutline(courses.find((course) => course.id === "cisa-audit-foundation"), seedState);
+assert.match(cisaOutlineHtml, /<details class="outline-group" open>[\s\S]*审计授权与审计计划/);
+assert.match(cisaOutlineHtml, /<details class="outline-group">[\s\S]*风险、控制与审计判断基础/);
 assert.equal(matchesCourseSearch(courses.find((course) => course.id === "cisa-audit-foundation"), "审计授权"), true);
 assert.equal(matchesCourseSearch(courses.find((course) => course.id === "cisa-audit-foundation"), "不存在的课程概念"), false);
 const cisaQuiz = quizzes.find((quiz) => quiz.id === "quiz-cisa-charter");
