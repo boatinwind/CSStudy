@@ -801,7 +801,7 @@ const fdeCourse = {
   title: "前线部署工程师：客户价值交付",
   domain: "AI 客户价值交付",
   domainKey: "fde",
-  description: "从正确的问题、真实的数据和最小可行部署开始，理解 FDE 如何把人工智能能力交付为客户可验证、可持续和可复制的业务价值。",
+  description: "从问题识别、真实数据与最小可行部署出发，理解 FDE 如何把 AI 能力转化为可验证、可持续的客户价值。",
   status: "published",
   releaseId: "release-fde-frontline-v0-1",
   releaseVersion: "v0.1",

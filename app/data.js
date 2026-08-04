@@ -119,7 +119,7 @@ const cisaCourse = {
   title: "CISA 信息系统审计基础与实务",
   domain: "信息系统审计",
   domainKey: "security-audit",
-  description: "从审计授权、审计对象清单和风险驱动计划开始，建立信息系统审计的判断框架。",
+  description: "围绕审计授权、审计对象识别与风险驱动计划，建立信息系统审计的基本判断框架和实施思路。",
   status: "published",
   releaseId: "release-cisa-audit-v0-2",
   releaseVersion: "v0.2",

@@ -135,7 +135,7 @@ export const piBookCourse = {
   title: piFullCourse.course?.title || piQuizBank.title,
   domain: "Coding Agent 架构",
   domainKey: "agent-architecture",
-  description: "已接入 pi-book 33 章、73 个学习单元和 248 个原始正文块，并补齐 12 个对齐正文块；当前版本为实验导入版，保留人工复核提示。",
+  description: "从任务循环、工具调用、上下文管理与安全边界出发，理解生产级 Coding Agent 的核心架构取舍。",
   status: "published",
   releaseId: piQuizBank.release_id,
   releaseVersion: "v0.1",

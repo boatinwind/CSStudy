@@ -13,24 +13,20 @@ export function renderCourseRow(course, state, index = 1) {
 }
 
 export function renderCourseOutline(course, state) {
-  if (!course) return `<aside class="course-outline"><div class="mono-label">当前课程</div><h2>目录暂未准备好</h2><p>当前没有可以打开的已发布课程。</p></aside>`;
+  if (!course) return `<aside class="course-outline"><div class="course-outline-header"><div class="mono-label">当前课程</div><h2>目录暂未准备好</h2><p>当前没有可以打开的已发布课程。</p></div></aside>`;
   const progress = getCourseProgress(state, course.id);
   const outline = getCurrentCourseOutline(course);
   const unitBySectionId = new Map(outline.units.map((unit) => [unit.section.id, unit]));
   const currentSectionId = outline.sections.some((section) => section.id === progress.sectionId) ? progress.sectionId : outline.sections[0]?.id;
-  const currentChapterId = outline.chapters.find((chapter) => (chapter.sections || []).some((section) => section.id === currentSectionId))?.id;
-  const collapseThreshold = 4;
-  const collapseByDefault = outline.chapters.length > collapseThreshold;
   if (!outline.chapters.length || !outline.sections.length) {
-    return `<aside class="course-outline"><div class="mono-label">当前课程</div><h2>${escapeHtml(course.title)}</h2><p>${escapeHtml(course.domain)}</p><div class="home-empty">目录暂未准备好。</div></aside>`;
+    return `<aside class="course-outline"><div class="course-outline-header"><div class="mono-label">当前课程</div><h2>${escapeHtml(course.title)}</h2><p>${escapeHtml(course.description)}</p></div><div class="course-outline-content"><div class="home-empty">目录暂未准备好。</div></div></aside>`;
   }
   const chapterMarkup = outline.chapters.map((chapter) => {
     const publishedSections = (chapter.sections || []).filter((section) => section.status === "published");
     const available = publishedSections.length > 0 && chapter.status !== "draft";
-    const isOpen = !collapseByDefault || chapter.id === currentChapterId;
-    return `<details class="outline-group${available ? "" : " pending"}"${isOpen ? " open" : ""}><summary class="outline-chapter${available ? "" : " pending"}">${escapeHtml(chapter.title)}<span class="outline-status">${available ? "已发布" : "目录预览"}</span></summary>${available ? `<div class="outline-children">${publishedSections.map((section) => { const unit = unitBySectionId.get(section.id); return `<button class="outline-item${section.id === currentSectionId ? " active" : ""}" data-action="open-section" data-course-id="${escapeHtml(course.id)}" data-section-id="${escapeHtml(section.id)}" aria-current="${section.id === currentSectionId ? "step" : "false"}"><span class="outline-index">${escapeHtml(unit?.unitLabel || "")}</span><span class="outline-title">${escapeHtml(section.title)}</span></button>`; }).join("")}</div>` : `<p class="outline-placeholder">${escapeHtml(chapter.summary || "正文尚未发布。")}</p>`}</details>`;
+    return `<details class="outline-group${available ? "" : " pending"}"><summary class="outline-chapter${available ? "" : " pending"}">${escapeHtml(chapter.title)}</summary>${available ? `<div class="outline-children">${publishedSections.map((section) => { const unit = unitBySectionId.get(section.id); return `<button class="outline-item${section.id === currentSectionId ? " active" : ""}" data-action="open-section" data-course-id="${escapeHtml(course.id)}" data-section-id="${escapeHtml(section.id)}" aria-current="${section.id === currentSectionId ? "step" : "false"}"><span class="outline-index">${escapeHtml(unit?.unitLabel || "")}</span><span class="outline-title">${escapeHtml(section.title)}</span></button>`; }).join("")}</div>` : `<p class="outline-placeholder">${escapeHtml(chapter.summary || "正文尚未发布。")}</p>`}</details>`;
   }).join("");
-  return `<aside class="course-outline" aria-label="当前课程目录"><div class="mono-label">当前课程</div><h2>${escapeHtml(course.title)}</h2><p>${escapeHtml(course.domain)}</p><div class="outline-tree">${chapterMarkup}</div><button class="text-button" data-action="open-course" data-course-id="${escapeHtml(course.id)}">${courseActionLabel(progress)}</button></aside>`;
+  return `<aside class="course-outline" aria-label="当前课程目录"><div class="course-outline-header"><div class="mono-label">当前课程</div><h2>${escapeHtml(course.title)}</h2><p>${escapeHtml(course.description)}</p><div class="outline-controls" role="group" aria-label="章节展开控制"><button class="outline-control" type="button" data-action="expand-outline">全展开</button><button class="outline-control" type="button" data-action="collapse-outline">全折叠</button></div></div><div class="course-outline-content"><div class="outline-tree">${chapterMarkup}</div><button class="text-button" data-action="open-course" data-course-id="${escapeHtml(course.id)}">${courseActionLabel(progress)}</button></div></aside>`;
 }
 
 function normalizeSearchText(value) {
@@ -72,7 +68,6 @@ export function renderLibrary({ state, searchQuery = "" }) {
     ? renderEmptyState("没有匹配的内容", `没有找到与“${String(searchQuery).trim()}”相关的已发布课程。`)
     : renderEmptyState("暂无可学习内容", "已发布的课程会在这里出现。", state.jobs?.some((job) => job.status !== "published") ? { route: "admin", label: "查看内容管理" } : null);
   return `<section class="screen" id="screen-library">
-    <div class="screen-heading"><div><h1>内容库</h1></div><p>选择一门课程，从它的章节目录进入对应内容。</p></div>
-    ${visible.length ? `<div class="library-layout"><div class="library-list">${visible.map((course, index) => renderCourseRow(course, state, index + 1)).join("")}</div>${renderCourseOutline(selected, state)}</div>` : emptyState}
+    ${visible.length ? `<div class="library-layout"><section class="library-list-column" aria-label="课程列表"><div class="library-module-header"><div class="mono-label">课程列表</div><div class="library-intro"><h2>为理解而整理</h2><p>课程从书籍、PDF 等材料中整理而来，转化为可连续阅读的章节、讲解与理解检查，并保留来源依据。选择与你当前目标相关的课程开始学习。</p></div></div><div class="library-list">${visible.map((course, index) => renderCourseRow(course, state, index + 1)).join("")}</div></section>${renderCourseOutline(selected, state)}</div>` : emptyState}
   </section>`;
 }

@@ -511,6 +511,14 @@ function archiveJob(jobId) {
   showToast("内容版本已归档，学习记录仍会保留。");
 }
 
+function setOutlineGroupsOpen(action, open) {
+  const outline = action.closest(".course-outline");
+  if (!outline) return;
+  outline.querySelectorAll("details.outline-group").forEach((group) => {
+    group.open = open;
+  });
+}
+
 function handleClick(event) {
   const routeButton = event.target.closest("[data-route]");
   if (routeButton) {
@@ -530,6 +538,7 @@ function handleClick(event) {
   }
   if (name === "select-course") { store.update((state) => ({ ...state, selectedCourseId: action.dataset.courseId })); return; }
   if (name === "open-course" || name === "open-recent") { openCourse(action.dataset.courseId); return; }
+  if (name === "expand-outline" || name === "collapse-outline") { setOutlineGroupsOpen(action, name === "expand-outline"); return; }
   if (name === "open-section") { openSection(action.dataset.courseId || action.dataset.sectionId, action.dataset.courseId ? action.dataset.sectionId : null); return; }
   if (name === "start-quiz") {
     quizSession = { quizId: action.dataset.quizId, index: 0, selected: [], checked: false, correct: false, recorded: false, focusId: null };
