@@ -52,8 +52,8 @@ function assertUnique(ids, label) {
 const publishedCourses = courses.filter((course) => course.status === "published");
 assert.deepEqual(
   publishedCourses.map((course) => course.id),
-  ["cisa-audit-foundation", "pi-course-v0.1"],
-  "视觉迁移只能使用当前两个真实已发布课程"
+  ["cisa-audit-foundation", "pi-course-v0.1", "fde-frontline-deployment"],
+  "视觉迁移只能使用当前真实已发布课程"
 );
 
 for (const course of publishedCourses) {

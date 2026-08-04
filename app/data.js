@@ -1,5 +1,6 @@
 import { cisaGeneratedChapters, cisaGeneratedQuizzes, cisaGeneratedStats } from "./cisa-generated.js";
 import { piBookCourse, piBookQuizzes, piBookSeedJob } from "./pi-course.js";
+import { fdeCourse, fdeQuizzes, fdeSeedJob } from "./fde-course.js";
 
 export const APP_VERSION = "learning-platform-v1";
 
@@ -337,6 +338,7 @@ const cisaQuizzes = [
 const allCourses = [
   cisaCourse,
   piBookCourse,
+  fdeCourse,
   {
     id: "http-basic",
     title: "HTTP 基础",
@@ -664,13 +666,14 @@ const allCourses = [
   }
 ];
 
-const activeCourseIds = new Set(["cisa-audit-foundation", "pi-course-v0.1"]);
+const activeCourseIds = new Set(["cisa-audit-foundation", "pi-course-v0.1", "fde-frontline-deployment"]);
 export const courses = allCourses.filter((course) => activeCourseIds.has(course.id));
 
 const allQuizzes = [
   ...cisaQuizzes,
   ...cisaGeneratedQuizzes,
   ...piBookQuizzes,
+  ...fdeQuizzes,
   {
     id: "quiz-http-request",
     title: "请求与响应 · 理解检查",
@@ -819,6 +822,7 @@ export const quizzes = allQuizzes.filter((quiz) => activeCourseIds.has(quiz.cour
 
 export const seedJobs = [
   piBookSeedJob,
+  fdeSeedJob,
   {
     id: "job-cisa-audit-v0-1",
     sourceId: "source-cisa-certified-info-systems-auditor",

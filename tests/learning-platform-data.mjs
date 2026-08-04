@@ -83,7 +83,7 @@ assert.deepEqual(getReturnRoute({ name: "reader" }), { name: "library" });
 assert.deepEqual(getReturnRoute({ name: "quiz" }, { courseId: "cisa-audit-foundation", sectionId: "cisa-charter" }), { name: "reader", courseId: "cisa-audit-foundation", sectionId: "cisa-charter" });
 
 const published = getPublishedCourses(seedState);
-assert.deepEqual(published.map((course) => course.id), ["cisa-audit-foundation", "pi-course-v0.1"], "学习者读取模型只返回已发布课程");
+assert.deepEqual(published.map((course) => course.id), ["cisa-audit-foundation", "pi-course-v0.1", "fde-frontline-deployment"], "学习者读取模型只返回已发布课程");
 assert.equal(validateState(seedState).valid, true, "当前 fixture 的课程关系必须可验证");
 assert.equal(validatePublishedRelease(courses.find((course) => course.id === "cisa-audit-foundation")).valid, true, "已发布课程必须具备完整 release");
 const cisaContext = resolveReleaseContext("cisa-audit-foundation", "cisa-charter", seedState);

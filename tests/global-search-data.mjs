@@ -19,11 +19,11 @@ const byType = new Map(SEARCH_ENTITY_TYPES.map((type) => [type, documents.filter
 
 assert.deepEqual(SEARCH_ENTITY_TYPES, ["course", "chapter", "section", "block", "question"]);
 assert.equal(documents.length > 0, true, "必须有可搜索文档");
-assert.equal(byType.get("course").length, 2, "已发布课程必须进入搜索文档");
+assert.equal(byType.get("course").length, 3, "已发布课程必须进入搜索文档");
 assert.equal(byType.get("chapter").length > 0, true, "章节必须进入搜索文档");
-assert.equal(byType.get("section").length, 143, "已发布小节必须进入搜索文档");
-assert.equal(byType.get("block").length, 626, "已发布正文块必须进入搜索文档");
-assert.equal(byType.get("question").length, 179, "有效 Quiz 题目必须进入搜索文档");
+assert.equal(byType.get("section").length, 208, "已发布小节必须进入搜索文档");
+assert.equal(byType.get("block").length, 951, "已发布正文块必须进入搜索文档");
+assert.equal(byType.get("question").length, 244, "有效 Quiz 题目必须进入搜索文档");
 
 assert.equal(new Set(documents.map((document) => `${document.entityType}:${document.entityId}`)).size, documents.length, "同一实体不能生成重复搜索文档");
 assert.equal(new Set(byType.get("block").map((document) => document.entityId)).size, byType.get("block").length, "正文块逻辑 ID 必须唯一");
@@ -101,6 +101,6 @@ const staleState = {
 };
 assert.equal(isSearchDocumentVisible(visibleCourseDocument, staleState), false, "发布版本变化后旧结果不能继续被视为可见");
 
-assert.equal(courses.length, 2);
+assert.equal(courses.length, 3);
 assert.equal(quizzes.every((quiz) => quiz.courseId), true);
 console.log("global-search-data: PASS");

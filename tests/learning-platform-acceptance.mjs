@@ -34,9 +34,9 @@ assert.doesNotMatch(html, /要点式学习/);
 assert.doesNotMatch(app, /要点式学习/);
 
 const seededRecentCourses = getRecentCourses(seedState);
-assert.deepEqual(courses.map((course) => course.id), ["cisa-audit-foundation", "pi-course-v0.1"], "运行时内容库只保留 CISA 与 Pi Agent 两个真实课程");
-assert.deepEqual(seedJobs.map((job) => job.id), ["job-pi-course-v0-1", "job-cisa-audit-v0-1"], "内容管理队列只保留两个真实内容源");
-assert.equal(quizzes.every((quiz) => ["cisa-audit-foundation", "pi-course-v0.1"].includes(quiz.courseId)), true, "运行时题目不能挂载到已移除的示例课程");
+assert.deepEqual(courses.map((course) => course.id), ["cisa-audit-foundation", "pi-course-v0.1", "fde-frontline-deployment"], "运行时内容库只保留真实课程");
+assert.deepEqual(seedJobs.map((job) => job.id), ["job-pi-course-v0-1", "job-fde-frontline-v0-1", "job-cisa-audit-v0-1"], "内容管理队列只保留真实内容源");
+assert.equal(quizzes.every((quiz) => ["cisa-audit-foundation", "pi-course-v0.1", "fde-frontline-deployment"].includes(quiz.courseId)), true, "运行时题目不能挂载到已移除的示例课程");
 assert.deepEqual(
   seededRecentCourses.map((course) => course.id),
   ["pi-course-v0.1", "cisa-audit-foundation"],
@@ -67,7 +67,7 @@ globalThis.window = { localStorage: { getItem: () => JSON.stringify(legacyState)
 const migratedState = createStore().getState();
 assert.equal(migratedState.progress["http-basic"], undefined, "旧的演示学习记录不能继续伪装成最近学习");
 assert.equal(migratedState.selectedCourseId, "pi-course-v0.1", "旧的默认课程应迁移到实际学习课程");
-assert.deepEqual(migratedState.jobs.map((job) => job.id), ["job-pi-course-v0-1", "job-cisa-audit-v0-1"], "旧的示例内容源不能继续出现在内容管理队列");
+assert.deepEqual(migratedState.jobs.map((job) => job.id), ["job-pi-course-v0-1", "job-fde-frontline-v0-1", "job-cisa-audit-v0-1"], "旧的示例内容源不能继续出现在内容管理队列");
 
 const cisaCourse = courses.find((course) => course.id === "cisa-audit-foundation");
 assert.ok(cisaCourse, "CISA 课程必须可被运行时数据读取");

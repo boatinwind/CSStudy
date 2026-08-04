@@ -18,8 +18,10 @@ function migrateProgress(candidateProgress, baseProgress) {
 }
 
 function migrateJobs(candidateJobs, baseJobs) {
-  const jobs = Array.isArray(candidateJobs) ? candidateJobs : baseJobs;
-  return jobs.filter((job) => !legacySeedJobIds.has(job.id));
+  const jobs = Array.isArray(candidateJobs) ? candidateJobs : [];
+  const existingIds = new Set(jobs.map((job) => job?.id).filter(Boolean));
+  const missingSeedJobs = baseJobs.filter((job) => job?.id && !existingIds.has(job.id));
+  return [...jobs, ...missingSeedJobs].filter((job) => !legacySeedJobIds.has(job.id));
 }
 
 function normalizeState(candidate) {
