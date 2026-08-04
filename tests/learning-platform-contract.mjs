@@ -30,6 +30,10 @@ const prd = read("docs/learning-platform-v1/01-prd.md");
 const typographyBaseline = read("docs/design/typography-baseline.md");
 
 assert.match(html, /赛博学习/);
+assert.match(html, /<title>赛博学习<\/title>/, "浏览器标题必须使用项目名称");
+assert.match(html, /class="brand-logo"[^>]+src="\.\/assets\/cyberstudy-logo\.png"/, "页面品牌位必须使用项目图标");
+assert.match(html, /rel="icon" type="image\/png" href="\.\/assets\/cyberstudy-logo\.png"/, "浏览器图标必须使用项目图标");
+assert.equal(fs.existsSync(path.join(root, "app/assets/cyberstudy-logo.png")), true, "项目图标资源必须存在");
 assert.doesNotMatch(html, /要点式学习/);
 assert.doesNotMatch(app, /要点式学习/);
 
@@ -92,6 +96,7 @@ assert.match(css, /--type-body-size: 16\.5px/);
 assert.match(css, /--type-page-title-size: 34px/);
 assert.match(css, /\.home-intro h1 \{[^}]*font-size: clamp\(32px, 4\.6vw, 50px\);/);
 assert.match(css, /\.brand-mark \{[^}]*font-size: 16px;/);
+assert.match(css, /\.brand-logo \{[^}]*width: 32px;[^}]*height: 32px;/, "页面图标必须固定尺寸并参与品牌布局");
 assert.match(css, /\.primary-nav \.nav-link \{[^}]*font-size: 13\.5px;/);
 assert.match(css, /\.learning-record-action \.text-button \{[^}]*font-size: 12px;/);
 assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*\.learning-record-action \.text-button \{ font-size: 11px; \}/);
