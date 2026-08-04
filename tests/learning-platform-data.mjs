@@ -5,7 +5,7 @@ import { getPublishedCourses, publishedSectionContext, validatePublishedRelease,
 import { approveJob, archiveRelease, canApprove, canPublish, publishRelease, resolveReleaseContext } from "../app/domain/release.js";
 import { getCourseProgress, getNextLearningUnit, getRecentLearning, openSection, recordQuizAttempt, saveSectionProgress, submitQuizAnswer } from "../app/domain/learning.js";
 import { formatRoute, getReturnRoute, parseRoute } from "../app/router.js";
-import { matchesCourseSearch, renderCourseOutline, renderLibrary } from "../app/screens/library.js";
+import { matchesCourseSearch, renderCourseOutline, renderCourseRow, renderLibrary } from "../app/screens/library.js";
 import { getReflectionGuidance, renderQuiz } from "../app/screens/quiz.js";
 import { renderReader } from "../app/screens/reader.js";
 
@@ -114,6 +114,12 @@ const cisaReaderHtml = renderReader({ state: seedState, route: { name: "reader",
 assert.match(cisaReaderHtml, /审计章程/);
 assert.match(cisaReaderHtml, /理解检查/);
 const cisaLibraryHtml = renderLibrary({ state: seedState });
+const cisaSelectedState = { ...seedState, selectedCourseId: "cisa-audit-foundation" };
+const selectedCourseRowHtml = renderCourseRow(courses.find((course) => course.id === "cisa-audit-foundation"), cisaSelectedState, 1);
+const unselectedCourseRowHtml = renderCourseRow(courses.find((course) => course.id === "pi-course-v0.1"), cisaSelectedState, 2);
+assert.doesNotMatch(selectedCourseRowHtml, /data-action="open-course"|继续|开始/, "左侧课程列表不应显示重复的学习入口");
+assert.match(selectedCourseRowHtml, /class="course-record selected"/, "当前课程列表项必须带有选中状态");
+assert.match(unselectedCourseRowHtml, /class="course-record"(?! selected)/, "非当前课程列表项不得带有选中状态");
 assert.match(cisaLibraryHtml, /CISA 信息系统审计基础与实务/);
 assert.equal((cisaLibraryHtml.match(/>课程列表<\/div>/g) || []).length, 1, "内容库必须有唯一的课程列表模块定位");
 assert.match(cisaLibraryHtml, /class="library-list-column"/);
