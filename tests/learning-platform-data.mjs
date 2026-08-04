@@ -5,7 +5,6 @@ import { getPublishedCourses, publishedSectionContext, validatePublishedRelease,
 import { approveJob, archiveRelease, canApprove, canPublish, publishRelease, resolveReleaseContext } from "../app/domain/release.js";
 import { getCourseProgress, getNextLearningUnit, getRecentLearning, openSection, recordQuizAttempt, saveSectionProgress, submitQuizAnswer } from "../app/domain/learning.js";
 import { formatRoute, getReturnRoute, parseRoute } from "../app/router.js";
-import { renderHome } from "../app/screens/home.js";
 import { matchesCourseSearch, renderLibrary } from "../app/screens/library.js";
 import { getReflectionGuidance, renderQuiz } from "../app/screens/quiz.js";
 import { renderReader } from "../app/screens/reader.js";
@@ -114,7 +113,6 @@ assert.equal(failedPersistence.state.progress["pi-course-v0.1"].sectionId, "pi-c
 const cisaReaderHtml = renderReader({ state: seedState, route: { name: "reader", courseId: "cisa-audit-foundation", sectionId: "cisa-charter" } });
 assert.match(cisaReaderHtml, /审计章程/);
 assert.match(cisaReaderHtml, /理解检查/);
-assert.match(renderHome({ state: seedState }), /继续学习|最近打开/);
 assert.match(renderLibrary({ state: seedState }), /CISA 信息系统审计基础与实务/);
 assert.equal(matchesCourseSearch(courses.find((course) => course.id === "cisa-audit-foundation"), "审计授权"), true);
 assert.equal(matchesCourseSearch(courses.find((course) => course.id === "cisa-audit-foundation"), "不存在的课程概念"), false);

@@ -33,11 +33,11 @@ assert.match(html, /赛博学习/);
 assert.doesNotMatch(html, /要点式学习/);
 assert.doesNotMatch(app, /要点式学习/);
 
-assert.equal((html.match(/data-route="/g) || []).length, 3, "一级导航必须只有三个入口");
-assert.match(html, /data-route="home"/);
+assert.equal((html.match(/data-route="/g) || []).length, 2, "一级导航必须只有两个入口");
+assert.doesNotMatch(html, /data-route="home"/);
 assert.match(html, /data-route="library"/);
 assert.match(html, /data-route="admin"/);
-assert.equal((html.match(/class="nav-link/g) || []).length, 3, "主导航按钮必须只有三个");
+assert.equal((html.match(/class="nav-link/g) || []).length, 2, "主导航按钮必须只有两个");
 assert.doesNotMatch(html, /AI 已隐身|今日重点|连续学习|排行榜/);
 assert.match(app, /data-action="select-course"/);
 assert.match(app, /data-action="open-section"/);

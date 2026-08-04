@@ -1,5 +1,5 @@
 export const routeLabels = {
-  home: "学习首页",
+  home: "内容库",
   library: "内容库",
   search: "搜索结果",
   reader: "正在阅读",
@@ -39,12 +39,12 @@ function parseSearchContext(params) {
 }
 
 export function parseRoute(hash = globalThis.location?.hash || "") {
-  const raw = String(hash).replace(/^#/, "") || "/home";
+  const raw = String(hash).replace(/^#/, "") || "/library";
   const [path, query = ""] = raw.split("?");
   const parts = path.split("/").filter(Boolean).map(decodePart);
   const params = new URLSearchParams(query);
 
-  if (parts[0] === "library") return { name: "library" };
+  if (parts[0] === "library" || parts[0] === "home") return { name: "library" };
   if (parts[0] === "search") {
     const source = params.get("source") || "";
     return {
@@ -61,11 +61,11 @@ export function parseRoute(hash = globalThis.location?.hash || "") {
   if (parts[0] === "read" && parts[1]) return { name: "reader", sectionId: parts[1], legacy: true };
   if (parts[0] === "quiz" && parts[1] && parts[2] && parts[3]) return { name: "quiz", courseId: parts[1], sectionId: parts[2], quizId: parts[3], ...parseSearchContext(params) };
   if (parts[0] === "quiz" && parts[1]) return { name: "quiz", quizId: parts[1], sectionId: params.get("section"), legacy: true };
-  return { name: "home" };
+  return { name: "library" };
 }
 
 export function formatRoute(route) {
-  if (!route || route.name === "home") return "/home";
+  if (!route || route.name === "home") return "/library";
   if (route.name === "library") return "/library";
   if (route.name === "admin") return "/admin";
   if (route.name === "review" && route.jobId) return `/admin/review/${encodeURIComponent(route.jobId)}`;
@@ -109,7 +109,7 @@ export function formatRoute(route) {
     setParam(params, "course", route.returnCourseId);
     return appendParams(`/quiz/${encodeURIComponent(route.quizId)}`, params);
   }
-  return "/home";
+  return "/library";
 }
 
 export function navigate(target, location = globalThis.location) {
@@ -133,10 +133,10 @@ export function getReturnRoute(route, context = {}) {
   if (route?.name === "quiz" && context.courseId && context.sectionId) return { name: "reader", courseId: context.courseId, sectionId: context.sectionId };
   if (route?.name === "reader" || route?.name === "quiz") return { name: "library" };
   if (route?.name === "review" || route?.name === "admin") return { name: "admin" };
-  return context.fallback || { name: "home" };
+  return context.fallback || { name: "library" };
 }
 
 export function renderRoute(route, renderers, context = {}) {
-  const renderer = renderers?.[route?.name] || renderers?.home;
+  const renderer = renderers?.[route?.name] || renderers?.library;
   return renderer ? renderer({ ...context, route }) : "";
 }

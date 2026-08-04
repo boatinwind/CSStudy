@@ -6,7 +6,6 @@ import { createProcessingJob, getJobRecoveryAction, updateJobStatus, validatePdf
 import { getSearchPreviewResults, toSearchQueryState } from "./domain/search.js";
 import { formatRoute, getReturnRoute, navigate as navigateRoute, parseRoute, renderRoute, routeLabels } from "./router.js";
 import { escapeHtml, makeId, now, showToast as showToastElement } from "./ui/common.js";
-import { renderHome } from "./screens/home.js";
 import { renderLibrary } from "./screens/library.js";
 import { renderReader } from "./screens/reader.js";
 import { renderQuiz } from "./screens/quiz.js";
@@ -82,13 +81,13 @@ function closeSearchOverlay({ restoreFocus = true } = {}) {
 }
 
 function renderShell(route) {
-  const activeRoute = ["reader", "quiz"].includes(route.name) ? "home" : route.name === "review" ? "admin" : route.name;
+  const activeRoute = ["reader", "quiz"].includes(route.name) ? "library" : route.name === "review" ? "admin" : route.name;
   document.querySelectorAll("[data-route]").forEach((button) => {
     const active = button.dataset.route === activeRoute;
     button.classList.toggle("active", active);
     button.setAttribute("aria-current", active ? "page" : "false");
   });
-  if (crumbLabel) crumbLabel.textContent = routeLabels[route.name] || routeLabels.home;
+  if (crumbLabel) crumbLabel.textContent = routeLabels[route.name] || routeLabels.library;
 }
 
 function render() {
@@ -107,7 +106,6 @@ function render() {
   renderShell(route);
   const state = store.getState();
   appMain.innerHTML = renderRoute(route, {
-    home: ({ state: currentState }) => renderHome({ state: currentState }),
     library: ({ state: currentState }) => renderLibrary({ state: currentState }),
     search: ({ state: currentState, route: currentRoute }) => renderSearch({ state: currentState, route: currentRoute }),
     reader: ({ state: currentState, route: currentRoute }) => renderReader({ state: currentState, route: currentRoute }),
@@ -137,7 +135,7 @@ function renderGlobalSearchPreview(route, state, { resetScroll = false } = {}) {
   const preview = document.getElementById("search-preview");
   const input = document.getElementById("global-search");
   if (!preview || !input) return;
-  const learnerRoute = ["home", "library", "reader", "quiz"].includes(route.name);
+  const learnerRoute = ["library", "reader", "quiz"].includes(route.name);
   const queryState = toSearchQueryState(input.value);
   if (document.activeElement !== input || !learnerRoute || route.name === "search" || !queryState.terms.length) {
     preview.innerHTML = "";
@@ -282,7 +280,7 @@ function completeSection(courseId, sectionId, nextSectionId = null) {
     openSection(nextSectionId);
   } else {
     showToast("这门课程的内容已经读完。");
-    navigate({ name: "home" });
+    navigate({ name: "library" });
   }
 }
 
@@ -378,7 +376,7 @@ function nextQuizQuestion(route) {
     return;
   }
   showToast("课程内容已经读完。");
-  navigate({ name: "home" });
+  navigate({ name: "library" });
 }
 
 function persistJob(job) {

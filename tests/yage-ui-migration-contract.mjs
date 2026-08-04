@@ -20,8 +20,9 @@ const screens = [
 
 assert.match(html, /class="site-header"/, "生产壳层必须使用顶部 Header");
 assert.match(html, /class="primary-nav"/, "生产壳层必须有共享主导航");
-assert.equal((html.match(/data-route="/g) || []).length, 3, "一级导航必须只有三个入口");
-for (const route of ["home", "library", "admin"]) assert.match(html, new RegExp(`data-route="${route}"`));
+assert.equal((html.match(/data-route="/g) || []).length, 2, "一级导航必须只有两个入口");
+for (const route of ["library", "admin"]) assert.match(html, new RegExp(`data-route="${route}"`));
+assert.doesNotMatch(html, /data-route="home"/);
 assert.doesNotMatch(html, /class="sidebar"/, "生产壳层不得保留旧 Sidebar");
 assert.match(html, /id="app-main"/);
 
