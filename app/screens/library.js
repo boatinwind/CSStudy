@@ -1,6 +1,5 @@
 import { getPublishedCourses, getCurrentCourseOutline } from "../domain/content.js";
 import { getCourseProgress } from "../domain/learning.js";
-import { statusLabel } from "../ui/status.js";
 import { courseActionLabel, escapeHtml, renderEmptyState } from "../ui/common.js";
 
 export function renderCourseRow(course, state, index = 1) {
@@ -9,7 +8,6 @@ export function renderCourseRow(course, state, index = 1) {
   return `<article class="course-record" data-course-id="${escapeHtml(course.id)}">
     <span class="course-record-index mono-label">${String(index).padStart(2, "0")}</span>
     <button class="course-summary" data-action="select-course" data-course-id="${escapeHtml(course.id)}" aria-pressed="${selected}"><div class="mono-label">${escapeHtml(String(course.domain || "").toUpperCase())}</div><h3>${escapeHtml(course.title)}</h3><p>${escapeHtml(course.description)}</p></button>
-    <span class="course-status${progress.status === "reading" ? " current" : progress.status === "completed" ? " done" : ""}">${escapeHtml(statusLabel(progress.status))}</span>
     <button class="text-button" data-action="open-course" data-course-id="${escapeHtml(course.id)}">${courseActionLabel(progress)}</button>
   </article>`;
 }

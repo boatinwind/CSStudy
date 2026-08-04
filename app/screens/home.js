@@ -1,5 +1,4 @@
 import { getRecentLearning, getCourseProgress } from "../domain/learning.js";
-import { statusLabel } from "../ui/status.js";
 import { courseActionLabel, escapeHtml, progressBar, renderEmptyState } from "../ui/common.js";
 
 export function renderHome({ state }) {
@@ -10,7 +9,7 @@ export function renderHome({ state }) {
         return `<article class="learning-record">
           <span class="learning-record-index mono-label">${String(index + 1).padStart(2, "0")}</span>
           <div class="learning-record-main"><div class="mono-label">${escapeHtml(String(course.domain || "").toUpperCase())}</div><h3>${escapeHtml(course.title)}</h3></div>
-          <div class="learning-record-status"><span class="recent-status">${escapeHtml(statusLabel(progress.status))}</span>${progressBar(progress.completionRate, "阅读进度")}</div>
+          <div class="learning-record-status">${progressBar(progress.completionRate, "阅读进度")}</div>
           <div class="learning-record-action"><button class="text-button" data-action="open-course" data-course-id="${escapeHtml(course.id)}">${courseActionLabel(progress)}</button></div>
         </article>`;
       }).join("")

@@ -97,8 +97,9 @@ assert.match(css, /\.learning-record-action \.text-button \{[^}]*font-size: 12px
 assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*\.learning-record-action \.text-button \{ font-size: 11px; \}/);
 assert.match(css, /\.learning-record-index \{[^}]*font-size: 11px;/);
 assert.match(css, /\.learning-record-main > \.mono-label \{[^}]*font-size: 11px;/);
-assert.match(css, /\.learning-record-status \.recent-status \{[^}]*font-size: 13px;/);
-assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*\.learning-record-status \.recent-status \{ font-size: 11px; \}/);
+assert.doesNotMatch(app, /class="recent-status"/);
+assert.doesNotMatch(app, /class="course-status/);
+assert.match(css, /\.course-record \{[^}]*grid-template-columns: 34px minmax\(0, 1fr\) 78px;/);
 assert.match(css, /\.reader-article h1 \{[^}]*font-family: var\(--sans\);[^}]*font-size: var\(--type-page-title-size\);[^}]*font-weight: 700/s);
 assert.match(typographyBaseline, /Typography Baseline/);
 assert.match(prd, /FR-01：一级导航与页面进入/);

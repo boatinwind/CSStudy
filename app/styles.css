@@ -272,17 +272,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .learning-record-main h3 { margin: 8px 0 0; color: var(--ink); font-family: var(--font-body); font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
 .learning-record-status { display: grid; gap: 10px; align-items: start; }
 .learning-record-status .progress-track { width: 120px; }
-.learning-record-status .recent-status { color: var(--ink-soft); font-size: 13px; }
 .learning-record-action { justify-self: end; }
 .learning-record-action .text-button { font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
 .library-layout { grid-template-columns: minmax(0, 1fr) 250px; gap: 58px; }
 .library-list { border-top: 0; }
-.course-record { display: grid; grid-template-columns: 34px minmax(0, 1fr) 105px 78px; gap: 20px; align-items: center; min-height: 123px; padding: 17px 0; border-bottom: 1px solid var(--rule); }
+.course-record { display: grid; grid-template-columns: 34px minmax(0, 1fr) 78px; gap: 20px; align-items: center; min-height: 123px; padding: 17px 0; border-bottom: 1px solid var(--rule); }
 .course-record .course-summary { padding: 0 13px 0 0; }
 .course-record .course-summary h3 { margin: 7px 0 0; color: var(--ink); font-family: var(--font-body); font-size: 17px; font-weight: 650; letter-spacing: -.02em; line-height: 1.35; }
 .course-record .course-summary p { max-width: 520px; margin: 6px 0 0; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
 .course-record .course-summary:hover h3, .course-record .course-summary:focus-visible h3 { color: var(--accent-ink); }
-.course-record .course-status { align-self: start; padding-top: 6px; }
 .course-record > .text-button { align-self: start; padding-top: 5px; font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
 .course-outline { padding: 17px 0 0; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: transparent; box-shadow: none; }
 .course-outline h2 { margin: 11px 0 0; color: var(--ink); font-family: var(--font-body); font-size: 18px; font-weight: 700; letter-spacing: -.035em; line-height: 1.35; }
@@ -459,13 +457,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .learning-record-action .text-button { font-size: 11px; }
   .recent-head, .recent-item { grid-template-columns: minmax(0, 1fr) 68px 60px 51px; gap: 7px; }
   .recent-head { font-size: 9px; }
-  .learning-record-status .recent-status { font-size: 11px; }
   .progress-track { width: 55px; }
   .recent-action .text-button { font-size: 11px; }
   .library-layout { grid-template-columns: 1fr; gap: 25px; }
   .course-record { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px 10px; min-height: 122px; padding: 16px 0; }
   .course-record-index { padding-top: 3px; }
-  .course-record .course-status { grid-column: 2; grid-row: 2; display: block; padding-top: 0; }
   .course-record > .text-button { grid-column: 3; grid-row: 1 / span 2; padding-top: 3px; }
   .course-record .course-summary h3 { font-family: var(--font-body); font-size: 17px; }
   .course-row { grid-template-columns: minmax(0, 1fr) 55px; gap: 10px; }
