@@ -155,7 +155,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .outline-title, .toc-title { min-width: 0; }
 .outline-item:hover .outline-index, .outline-item.active .outline-index, .toc-item:hover .toc-index, .toc-item.active .toc-index { color: var(--accent-deep); }
 .outline-item:hover, .outline-item.active { color: var(--accent-deep); }
-.outline-item.active::before { content: ""; display: inline-block; width: 4px; height: 4px; margin: 0 7px 2px 0; border-radius: 50%; background: var(--accent); }
+.outline-item.active { background: var(--accent-wash); border-radius: var(--radius); }
 .outline-placeholder { margin: 8px 0 0 19px; color: var(--ink-faint); font-size: 11px; line-height: 1.55; }
 .course-outline > .text-button { margin-top: 24px; }
 .library-empty { grid-column: 1 / -1; padding: 44px 0; color: var(--ink-soft); }

@@ -100,6 +100,8 @@ assert.match(css, /\.home-intro h1 \{[^}]*font-size: clamp\(32px, 4\.6vw, 50px\)
 assert.match(css, /\.brand-mark \{[^}]*font-size: 16px;/);
 assert.match(css, /\.brand-logo \{[^}]*width: 36px;[^}]*height: 36px;/, "页面图标必须固定尺寸并参与品牌布局");
 assert.match(css, /\.outline-item \{[^}]*font-size: 14px;/, "课程目录小节文字必须清晰可读");
+assert.doesNotMatch(css, /\.outline-item\.active::before/, "激活小节不得通过伪元素制造额外缩进");
+assert.match(css, /\.outline-item\.active \{[^}]*background: var\(--accent-wash\)/, "激活小节必须通过高亮状态区分");
 assert.match(css, /\.outline-group\[open\] > \.outline-chapter::after/, "可折叠章节必须显示展开状态");
 assert.match(css, /\.primary-nav \.nav-link \{[^}]*font-size: 13\.5px;/);
 assert.match(css, /\.learning-record-action \.text-button \{[^}]*font-size: 12px;/);
