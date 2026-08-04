@@ -48,8 +48,10 @@ assert.match(app, /links\[nextIndex\]\.scrollIntoView\?\.\(\{ block: "nearest", 
 assert.match(styles, /\.search-overlay-panel\s*\{[^}]*overflow: hidden;/s, "搜索层外壳不得承担结果滚动");
 assert.match(styles, /\.search-overlay-panel \.search-preview\s*\{[^}]*overflow-y: auto;/s, "结果区必须承担内部纵向滚动");
 assert.match(styles, /\.search-overlay-panel \.search-preview\s*\{[^}]*scrollbar-gutter: stable;/s, "结果区必须预留稳定滚动条空间");
-assert.match(styles, /\.search-overlay-panel \.search-preview\s*\{[^}]*max-height: min\(480px, calc\(100vh - 100px\)\);/s, "结果区必须限制在独立可滚动高度内");
-assert.match(styles, /@media \(max-width: 760px\) \{[\s\S]*\.search-overlay-panel \.search-preview\s*\{[^}]*max-height: calc\(100vh - 96px\);/s, "窄屏结果区必须保留独立高度约束");
+assert.match(styles, /\.search-overlay\s*\{[^}]*height: min\(75vh, calc\(100vh - 32px\)\);/s, "搜索 dialog 高度应匹配视口的 3\/4");
+assert.match(styles, /\.search-overlay-panel\s*\{[^}]*height: 100%;/s, "搜索层内容应填满 dialog");
+assert.match(styles, /\.search-overlay-panel \.search-preview\s*\{[^}]*max-height: none;/s, "结果区应在固定高度 dialog 内独立滚动");
+assert.match(styles, /@media \(max-width: 760px\) \{[\s\S]*\.search-overlay\s*\{[^}]*height: min\(75vh, calc\(100vh - 24px\)\);/s, "窄屏搜索 dialog 高度也应匹配视口的 3\/4");
 assert.match(styles, /\.search-overlay\s*\{[^}]*inset: 20px auto auto 50%;/s, "搜索 dialog 必须从顶部固定定位");
 assert.match(styles, /\.search-overlay\s*\{[^}]*margin: 0;/s, "搜索 dialog 不得使用默认 auto margin 居中");
 assert.match(styles, /@media \(max-width: 760px\) \{[\s\S]*\.search-overlay\s*\{[^}]*inset: 12px auto auto 50%;/s, "窄屏搜索 dialog 也必须从顶部固定定位");
