@@ -259,16 +259,19 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .screen-heading > p { max-width: 330px; margin: 0 0 5px; color: var(--ink-soft); font-size: 13px; line-height: 1.8; }
 .home-intro { margin-bottom: 57px; padding-bottom: 45px; border-bottom: 1px solid var(--rule); }
 .home-lead { margin: 19px 0 0; color: var(--ink-soft); font-size: 17px; }
+.primary-nav .nav-link { font-size: 12.5px; }
 .section-head { align-items: end; margin-bottom: 0; padding-bottom: 17px; border-bottom: 1px solid var(--rule); }
 .section-head h2, .admin-toolbar h2 { color: var(--ink); font-family: var(--font-body); font-size: 25px; font-weight: 700; letter-spacing: -.045em; line-height: 1.2; }
 .section-meta { display: block; margin-top: 8px; color: var(--ink-faint); font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; }
 .learning-list { border-top: 0; }
 .learning-record { display: grid; grid-template-columns: 34px minmax(0, 1fr) 150px 92px; gap: 20px; align-items: center; min-height: 104px; border-bottom: 1px solid var(--rule); }
 .learning-record-index, .course-record-index { align-self: start; padding-top: 23px; color: var(--ink-faint); }
+.learning-record-index { font-size: 11px; }
+.learning-record-main > .mono-label { font-size: 11px; }
 .learning-record-main h3 { margin: 8px 0 0; color: var(--ink); font-family: var(--font-body); font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
 .learning-record-status { display: grid; gap: 10px; align-items: start; }
 .learning-record-status .progress-track { width: 120px; }
-.recent-status { color: var(--ink-soft); font-size: 12px; }
+.learning-record-status .recent-status { color: var(--ink-soft); font-size: 13px; }
 .learning-record-action { justify-self: end; }
 .learning-record-action .text-button { font-family: var(--font-mono); font-size: 10px; letter-spacing: .02em; white-space: nowrap; }
 .library-layout { grid-template-columns: minmax(0, 1fr) 250px; gap: 58px; }
@@ -455,7 +458,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   .learning-record-action .text-button { font-size: 9px; }
   .recent-head, .recent-item { grid-template-columns: minmax(0, 1fr) 68px 60px 51px; gap: 7px; }
   .recent-head { font-size: 9px; }
-  .recent-status { font-size: 10px; }
+  .learning-record-status .recent-status { font-size: 11px; }
   .progress-track { width: 55px; }
   .recent-action .text-button { font-size: 11px; }
   .library-layout { grid-template-columns: 1fr; gap: 25px; }
