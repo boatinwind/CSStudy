@@ -96,7 +96,7 @@ assert.match(css, /--type-body-size: 16\.5px/);
 assert.match(css, /--type-page-title-size: 34px/);
 assert.match(css, /\.home-intro h1 \{[^}]*font-size: clamp\(32px, 4\.6vw, 50px\);/);
 assert.match(css, /\.brand-mark \{[^}]*font-size: 16px;/);
-assert.match(css, /\.brand-logo \{[^}]*width: 32px;[^}]*height: 32px;/, "页面图标必须固定尺寸并参与品牌布局");
+assert.match(css, /\.brand-logo \{[^}]*width: 36px;[^}]*height: 36px;/, "页面图标必须固定尺寸并参与品牌布局");
 assert.match(css, /\.primary-nav \.nav-link \{[^}]*font-size: 13\.5px;/);
 assert.match(css, /\.learning-record-action \.text-button \{[^}]*font-size: 12px;/);
 assert.match(css, /@media \(max-width: 760px\) \{[\s\S]*\.learning-record-action \.text-button \{ font-size: 11px; \}/);
