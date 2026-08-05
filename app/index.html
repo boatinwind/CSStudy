@@ -6,7 +6,7 @@
     <meta name="description" content="赛博学习是一个内容优先的学习系统。" />
     <title>赛博学习</title>
     <link rel="icon" type="image/png" href="./assets/cyberstudy-logo.png" />
-    <link rel="stylesheet" href="./styles.css?v=10" />
+    <link rel="stylesheet" href="./styles.css?v=14" />
   </head>
   <body>
     <div class="app-shell" id="app-shell">
@@ -30,13 +30,13 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div id="modal-root">
-      <dialog class="search-overlay" id="search-overlay" aria-modal="true" aria-label="全局搜索">
+      <dialog class="search-overlay search-overlay-empty" id="search-overlay" aria-modal="true" aria-label="全局搜索">
         <div class="search-overlay-panel">
-          <label class="search-box search-overlay-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" aria-label="搜索课程、章节或概念" aria-controls="search-preview" aria-expanded="false" placeholder="搜索课程、章节或概念" /></label>
+          <label class="search-box search-overlay-box" for="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" autocomplete="off" aria-label="搜索课程、章节或概念" aria-controls="search-preview" aria-expanded="false" placeholder="搜索课程、章节或概念" /></label>
           <div class="search-preview" id="search-preview" role="listbox" aria-label="搜索预览" hidden></div>
         </div>
       </dialog>
     </div>
-    <script type="module" src="./app.js?v=9"></script>
+    <script type="module" src="./app.js?v=12"></script>
   </body>
 </html>

@@ -20,6 +20,9 @@ const toast = document.getElementById("toast");
 let searchInputValue = "";
 let searchCompositionActive = false;
 let searchOverlayReturnFocus = null;
+let searchEscapePending = false;
+let searchEscapeTimer = null;
+let searchEscapeIgnoreCancelUntil = 0;
 let selectedJobId = null;
 let toastTimer = null;
 let quizSession = { quizId: null, index: 0, selected: [], checked: false, correct: false, recorded: false, focusId: null };
@@ -38,6 +41,32 @@ function getSearchOverlayElements() {
   };
 }
 
+function resetSearchEscapeState() {
+  searchEscapePending = false;
+  if (searchEscapeTimer) window.clearTimeout(searchEscapeTimer);
+  searchEscapeTimer = null;
+  document.getElementById("search-overlay")?.classList.remove("search-overlay-shake");
+}
+
+function handleSearchEscape() {
+  const { dialog } = getSearchOverlayElements();
+  if (!dialog?.open) return;
+  if (searchEscapePending) {
+    resetSearchEscapeState();
+    closeSearchOverlay();
+    return;
+  }
+  searchEscapePending = true;
+  dialog.classList.remove("search-overlay-shake");
+  void dialog.offsetWidth;
+  dialog.classList.add("search-overlay-shake");
+  searchEscapeTimer = window.setTimeout(() => {
+    searchEscapePending = false;
+    searchEscapeTimer = null;
+    dialog.classList.remove("search-overlay-shake");
+  }, 900);
+}
+
 function updateSearchTrigger() {
   const { trigger } = getSearchOverlayElements();
   if (!trigger) return;
@@ -52,23 +81,31 @@ function openSearchOverlay() {
   const { trigger, dialog, input } = getSearchOverlayElements();
   if (!dialog || !input) return;
   if (!dialog.open) {
+    resetSearchEscapeState();
+    searchInputValue = "";
     const activeElement = document.activeElement;
     searchOverlayReturnFocus = activeElement && activeElement !== document.body ? activeElement : trigger;
     dialog.showModal();
   }
+  input.value = "";
   trigger?.setAttribute("aria-expanded", "true");
   input.focus();
   input.select();
+  updateSearchTrigger();
   renderGlobalSearchPreview(parseRoute(), store.getState());
 }
 
 function closeSearchOverlay({ restoreFocus = true } = {}) {
   const { trigger, dialog, input, preview } = getSearchOverlayElements();
   const wasOpen = Boolean(dialog?.open);
+  resetSearchEscapeState();
+  searchInputValue = "";
+  dialog?.classList.add("search-overlay-empty");
   if (preview) {
     preview.innerHTML = "";
     preview.hidden = true;
   }
+  if (input) input.value = "";
   input?.setAttribute("aria-expanded", "false");
   if (dialog?.open) dialog.close();
   const returnFocus = searchOverlayReturnFocus;
@@ -134,10 +171,12 @@ function resetSearchPreviewScroll(preview, reason) {
 function renderGlobalSearchPreview(route, state, { resetScroll = false } = {}) {
   const preview = document.getElementById("search-preview");
   const input = document.getElementById("global-search");
+  const dialog = document.getElementById("search-overlay");
   if (!preview || !input) return;
   const learnerRoute = ["library", "reader", "quiz"].includes(route.name);
   const queryState = toSearchQueryState(input.value);
   if (document.activeElement !== input || !learnerRoute || route.name === "search" || !queryState.terms.length) {
+    dialog?.classList.add("search-overlay-empty");
     preview.innerHTML = "";
     preview.hidden = true;
     if (resetScroll) resetSearchPreviewScroll(preview, "query-change");
@@ -145,6 +184,7 @@ function renderGlobalSearchPreview(route, state, { resetScroll = false } = {}) {
     return;
   }
   const previewResults = getSearchPreviewResults(state, queryState, 6);
+  dialog?.classList.remove("search-overlay-empty");
   preview.innerHTML = renderSearchPreview({ state, queryState, results: previewResults });
   preview.hidden = false;
   if (resetScroll) resetSearchPreviewScroll(preview, "query-change");
@@ -212,7 +252,8 @@ function handleGlobalShortcut(event) {
   }
   if (event.key === "Escape" && dialog?.open) {
     event.preventDefault();
-    closeSearchOverlay();
+    searchEscapeIgnoreCancelUntil = Date.now() + 100;
+    handleSearchEscape();
     return;
   }
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -611,7 +652,8 @@ globalSearch.addEventListener("keydown", (event) => {
 const searchOverlay = document.getElementById("search-overlay");
 searchOverlay?.addEventListener("cancel", (event) => {
   event.preventDefault();
-  closeSearchOverlay();
+  if (Date.now() < searchEscapeIgnoreCancelUntil) return;
+  handleSearchEscape();
 });
 document.addEventListener("keydown", handleGlobalShortcut);
 window.addEventListener("hashchange", () => {
