@@ -24,13 +24,34 @@ function migrateJobs(candidateJobs, baseJobs) {
   return [...jobs, ...missingSeedJobs].filter((job) => !legacySeedJobIds.has(job.id));
 }
 
+function migrateDrafts(candidateDrafts) {
+  if (!Array.isArray(candidateDrafts)) return [];
+  return candidateDrafts.filter((draft) => draft && ["review", "approved"].includes(draft.status));
+}
+
+function migrateReleases(candidateReleases) {
+  if (!Array.isArray(candidateReleases)) return [];
+  return candidateReleases.filter((release) => release && ["published", "archived"].includes(release.status));
+}
+
 function normalizeState(candidate) {
-  const base = clone(seedState);
+  const base = {
+    ...clone(seedState),
+    generationAttempts: clone(seedState.jobs || []),
+    drafts: [],
+    releases: []
+  };
   if (!candidate || candidate.schemaVersion !== base.schemaVersion) return base;
   const progress = migrateProgress(candidate.progress, base.progress);
   const selectedCourseId = legacySeedCourseIds.has(candidate.selectedCourseId) && !candidate.progress?.[candidate.selectedCourseId]?.learnerId
     ? base.selectedCourseId
     : candidate.selectedCourseId;
+  const candidateJobs = Array.isArray(candidate.jobs)
+    ? candidate.jobs
+    : Array.isArray(candidate.generationAttempts)
+      ? candidate.generationAttempts
+      : base.jobs;
+  const jobs = migrateJobs(candidateJobs, base.jobs).filter((job) => validStatuses.has(job.status));
   const next = {
     ...base,
     ...candidate,
@@ -40,10 +61,12 @@ function normalizeState(candidate) {
     courseOverrides: { ...base.courseOverrides, ...(candidate.courseOverrides || {}) },
     progress,
     attempts: Array.isArray(candidate.attempts) ? candidate.attempts : base.attempts,
-    jobs: migrateJobs(candidate.jobs, base.jobs),
+    jobs,
+    generationAttempts: jobs,
+    drafts: migrateDrafts(candidate.drafts),
+    releases: migrateReleases(candidate.releases),
     notices: Array.isArray(candidate.notices) ? candidate.notices : base.notices
   };
-  next.jobs = next.jobs.filter((job) => validStatuses.has(job.status));
   return next;
 }
 
@@ -54,9 +77,9 @@ export function createStore() {
   function loadState() {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      return stored ? normalizeState(JSON.parse(stored)) : clone(seedState);
+      return normalizeState(stored ? JSON.parse(stored) : null);
     } catch {
-      return clone(seedState);
+      return normalizeState(null);
     }
   }
 
@@ -83,7 +106,7 @@ export function createStore() {
   }
 
   function reset() {
-    state = clone(seedState);
+    state = normalizeState(null);
     const persisted = persist();
     return { state: getState(), persisted };
   }

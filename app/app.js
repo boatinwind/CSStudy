@@ -1,8 +1,10 @@
 import { createStore } from "./store.js";
 import { findCourse, findQuiz, getLearningUnits, getPublishedCourses, publishedSectionContext } from "./domain/content.js";
 import { getNextLearningUnit, getCourseProgress, isReflectionQuestion, openSection as openSectionState, recordQuizAttempt, saveSectionProgress, submitQuizAnswer } from "./domain/learning.js";
-import { archiveRelease, approveJob, canPublish, publishRelease, rejectJob } from "./domain/release.js";
-import { createProcessingJob, getJobRecoveryAction, updateJobStatus, validatePdfFile } from "./domain/jobs.js";
+import { buildContentManagementViewModel, createRetryAttempt } from "./domain/content-management.js";
+import { createCourseDraft, updateCourseDraft } from "./domain/course-draft.js";
+import { archiveRelease, approveDraft, canPublishDraft, publishDraft, rejectJob } from "./domain/release.js";
+import { completeProcessingAttempt, createProcessingJob, validatePdfFile } from "./domain/jobs.js";
 import { getSearchPreviewResults, toSearchQueryState } from "./domain/search.js";
 import { formatRoute, getReturnRoute, navigate as navigateRoute, parseRoute, renderRoute, routeLabels } from "./router.js";
 import { escapeHtml, makeId, now, showToast as showToastElement } from "./ui/common.js";
@@ -24,6 +26,7 @@ let searchEscapePending = false;
 let searchEscapeTimer = null;
 let searchEscapeIgnoreCancelUntil = 0;
 let selectedJobId = null;
+let retrySourceId = null;
 let toastTimer = null;
 let quizSession = { quizId: null, index: 0, selected: [], checked: false, correct: false, recorded: false, focusId: null };
 const processingTimers = new Map();
@@ -431,7 +434,9 @@ async function handleFileUpload(fileList) {
   let processingCount = 0;
   for (const file of files) {
     const state = store.getState();
-    const duplicate = state.jobs.find((job) => job.fileName === file.name && !["failed", "archived"].includes(job.status));
+    const sourceForRetry = retrySourceId;
+    retrySourceId = null;
+    const duplicate = sourceForRetry ? null : state.jobs.find((job) => job.fileName === file.name && !["failed", "archived"].includes(job.status));
     if (duplicate) {
       persistJob(createProcessingJob(file, { status: "failed", stage: "重复内容源", progress: 0, courseId: duplicate.courseId || null, error: "已存在相同文件名的内容源，请确认是否要创建新版本。", note: "未覆盖已存在的内容版本。" }));
       showToast(`${file.name} 已存在内容源，未覆盖已发布版本。`);
@@ -440,12 +445,21 @@ async function handleFileUpload(fileList) {
     const validation = await validatePdfFile(file);
     if (!validation.valid) {
       const stage = validation.reason?.startsWith("PDF 文件内容无法读取") ? "内容读取失败" : "上传校验失败";
-      persistJob(createProcessingJob(file, { status: "failed", stage, progress: 0, error: validation.reason, note: "此任务未进入内容处理。" }));
+      const previousAttempt = sourceForRetry ? state.jobs.find((job) => job.sourceId === sourceForRetry) : null;
+      const failureOverrides = { previousAttemptId: previousAttempt?.id || null, status: "failed", stage, progress: 0, errorCode: "input-invalid", error: validation.reason, note: "此任务未进入内容处理。" };
+      if (sourceForRetry) failureOverrides.sourceId = sourceForRetry;
+      persistJob(createProcessingJob(file, failureOverrides));
       showToast(`${file.name} ${validation.reason}`);
       continue;
     }
-    const job = createProcessingJob(file);
-    persistJob(job);
+    const retry = sourceForRetry ? createRetryAttempt(state, sourceForRetry, file) : null;
+    const job = retry?.attempt || createProcessingJob(file);
+    if (retry) {
+      store.update(() => retry.state);
+      selectedJobId = job.id;
+    } else {
+      persistJob(job);
+    }
     const timer = window.setTimeout(() => finishLocalJob(job.id), 900);
     processingTimers.set(job.id, timer);
     processingCount += 1;
@@ -455,8 +469,28 @@ async function handleFileUpload(fileList) {
 
 function finishLocalJob(jobId) {
   processingTimers.delete(jobId);
-  const artifactSummary = { chapters: 1, concepts: 5, glossary: 5, explanations: 5, examples: 3, keypoints: 5, misconceptions: 2, quizzes: 3, missing: [] };
-  store.update((state) => ({ ...state, jobs: state.jobs.map((job) => job.id === jobId ? updateJobStatus(job, { status: "review", stage: "等待人工审核", progress: 100, note: "本地预处理演示已完成，请检查内容结构后再批准。", artifactSummary }) : job) }));
+  const state = store.getState();
+  const job = state.jobs.find((item) => item.id === jobId);
+  if (!job) return;
+  const generatedArtifacts = generatedCourseFor(job);
+  const completed = completeProcessingAttempt(job, generatedArtifacts);
+  if (completed.status === "failed") {
+    store.update((current) => ({ ...current, jobs: current.jobs.map((item) => item.id === jobId ? completed : item) }));
+    showToast("内容生成完成，但没有形成可用课程内容。");
+    return;
+  }
+  const result = createCourseDraft(completed, generatedArtifacts);
+  if (!result.draft) {
+    const failed = { ...completed, status: "failed", stage: "生成结果检查失败", errorCode: "no-effective-content", error: "没有生成可用的课程内容。", artifactSummary: { ...completed.artifactSummary, missing: result.blockers } };
+    store.update((current) => ({ ...current, jobs: current.jobs.map((item) => item.id === jobId ? failed : item) }));
+    showToast("内容生成完成，但没有形成可用课程内容。");
+    return;
+  }
+  store.update((current) => ({
+    ...current,
+    drafts: [result.draft, ...(current.drafts || []).filter((draft) => draft.attemptId !== jobId)],
+    jobs: current.jobs.map((item) => item.id === jobId ? { ...completed, draftId: result.draft.id, stage: "等待人工审核", note: "本地预处理演示已完成，请检查课程内容后再批准。" } : item)
+  }));
   showToast("内容处理完成，等待审核。");
 }
 
@@ -467,14 +501,11 @@ function generatedCourseFor(job) {
     title: job.sourceTitle.replace(/^《|》$/g, ""),
     domain: "新内容",
     domainKey: "generated",
-    description: "由内容处理任务生成，已发布后可从内容库开始阅读。",
-    status: "published",
+    description: "由内容来源整理而成，等待人工检查后发布。",
     sourceId: job.sourceId,
     sourceTitle: job.sourceTitle,
     sourceFileName: job.fileName,
-    releaseId: `release-${job.id}`,
-    releaseVersion: job.releaseVersion || "v1.0",
-    numbering: { scope: "course-release", unit: "published-section", format: "two-digit" },
+    artifactSummary: { chapters: 1, learningUnits: 1, contentBlocks: 2, concepts: 5, glossary: 5, explanations: 5, examples: 3, keypoints: 5, misconceptions: 2, quizzes: 1, missing: [] },
     chapters: [{
       id: `${courseId}-chapter-1`,
       title: "内容导览",
@@ -482,42 +513,57 @@ function generatedCourseFor(job) {
       sections: [{
         id: `${courseId}-section-1`,
         title: "从内容源开始",
-        status: "published",
-        lead: "这是一段已经经过内容处理、审核和发布的学习内容。",
-        blocks: [{ type: "paragraph", body: "内容源已经进入学习流程。后续章节、概念和测验会在审核通过后逐步补充。" }, { type: "keypoints", title: "当前版本", items: ["来源已记录", "处理结果已审核", "学习者只读取已发布内容"] }],
+        lead: "这是从内容来源整理出的课程导览，先确认结构和表达，再决定是否发布。",
+        sourceRefs: [`${job.sourceId || job.id}-source`],
+        blocks: [{ type: "paragraph", body: "课程内容应围绕来源材料展开，先建立概念之间的关系，再通过例子和理解检查帮助学习者形成判断。" }, { type: "keypoints", title: "当前要点", items: ["来源已记录", "课程结构待检查", "发布前需要完成审核"] }],
         quizId: "quiz-generated-placeholder"
       }]
+    }],
+    quizzes: [{
+      id: "quiz-generated-placeholder",
+      title: "内容理解检查",
+      questions: [{ id: "question-generated-placeholder", type: "reflection", prompt: "请用自己的话说明本节内容要解决的核心问题。", referenceAnswer: "回答应指出核心问题、关键机制以及适用边界。" }]
     }]
+  };
+}
+
+function courseFromPublishedRelease(release) {
+  return {
+    ...release,
+    id: release.courseId,
+    status: "published",
+    domain: release.domain || "新内容",
+    domainKey: release.domainKey || "generated",
+    sourceTitle: release.sourceTitle || release.title,
+    sourceFileName: release.sourceFileName || "未记录",
+    chapters: (release.chapters || []).map((chapter) => ({
+      ...chapter,
+      status: "published",
+      sections: (chapter.sections || []).map((section) => ({ ...section, status: "published" }))
+    }))
   };
 }
 
 function handlePublishJob(jobId) {
   const state = store.getState();
   const job = state.jobs.find((item) => item.id === jobId);
-  const check = canPublish(job);
+  const draft = state.drafts?.find((item) => item.id === job?.draftId);
+  const check = canPublishDraft(draft);
   if (!check.allowed) {
-    showToast("请先批准内容，再发布版本。");
+    showToast(check.blockers[0] || "请先批准内容，再发布版本。");
     return;
   }
-  const existingCourse = job.courseId ? findCourse(job.courseId, state) : null;
-  const generatedCourse = existingCourse ? null : generatedCourseFor(job);
-  const publishedCourseId = existingCourse?.id || generatedCourse?.id;
-  if (!publishedCourseId) {
-    showToast("当前任务缺少可发布的课程结构，请先补齐审核产物。");
+  const published = publishDraft(draft, state.learner?.id || "admin");
+  if (!published.release) {
+    showToast(published.blockers[0] || "当前版本不能发布。");
     return;
   }
-  const releaseVersion = existingCourse?.releaseVersion || generatedCourse?.releaseVersion || job.releaseVersion || "v1.0";
-  const published = publishRelease({ ...job, releaseVersion, releaseId: existingCourse?.releaseId || generatedCourse?.releaseId });
-  const publishedJob = published.release;
+  const publishedCourse = courseFromPublishedRelease(published.release);
   store.update((current) => ({
     ...current,
-    customCourses: generatedCourse
-      ? [...(current.customCourses || []).filter((item) => item.id !== generatedCourse.id), generatedCourse]
-      : current.customCourses,
-    courseOverrides: existingCourse && !current.customCourses.some((course) => course.id === publishedCourseId)
-      ? { ...current.courseOverrides, [publishedCourseId]: { ...(current.courseOverrides?.[publishedCourseId] || {}), status: "published", releaseVersion } }
-      : current.courseOverrides,
-    jobs: current.jobs.map((item) => item.id === jobId ? { ...item, ...publishedJob, status: "published", stage: "当前内容版本已发布", note: "当前版本已完成审核并对学习者可见。", courseId: publishedCourseId, releaseVersion, updatedAt: now() } : item)
+    customCourses: [...(current.customCourses || []).filter((item) => item.id !== publishedCourse.id), publishedCourse],
+    releases: [...(current.releases || []).filter((release) => release.releaseId !== published.release.releaseId), published.release],
+    jobs: current.jobs.map((item) => item.id === jobId ? { ...item, status: "published", stage: "当前内容版本已发布", note: "当前版本已完成审核并对学习者可见。", courseId: publishedCourse.id, releaseId: published.release.releaseId, releaseVersion: published.release.releaseVersion, updatedAt: now() } : item)
   }));
   showToast("内容已发布，学习者现在可以在内容库中看到它。");
 }
@@ -525,13 +571,104 @@ function handlePublishJob(jobId) {
 function updateJobWithDecision(jobId, decision, note) {
   const state = store.getState();
   const job = state.jobs.find((item) => item.id === jobId);
-  const result = decision === "approve" ? approveJob(job, note) : rejectJob(job, note);
+  const draft = state.drafts?.find((item) => item.id === job?.draftId);
+  if (draft) {
+    if (decision === "approve") {
+      const result = approveDraft(draft, note);
+      if (!result.draft || result.blockers.length) {
+        showToast(result.blockers[0] || "当前草稿不能批准。");
+        return;
+      }
+      store.update((current) => ({
+        ...current,
+        drafts: current.drafts.map((item) => item.id === draft.id ? result.draft : item),
+        jobs: current.jobs.map((item) => item.id === jobId ? { ...item, status: "approved", stage: "已批准，等待发布", note: "审核已批准，可以发布当前内容版本。", reviewNote: result.draft.reviewNote, updatedAt: now() } : item)
+      }));
+      showToast("审核已批准，可以发布当前版本。");
+      return;
+    }
+    const nextDraft = updateCourseDraft(draft, { reviewNote: note || "请补充审核说明后重新检查。" });
+    store.update((current) => ({
+      ...current,
+      drafts: current.drafts.map((item) => item.id === draft.id ? nextDraft : item),
+      jobs: current.jobs.map((item) => item.id === jobId ? { ...item, status: "review", stage: "已退回，等待修改", note: "内容已退回，请补充审核意见后重新检查。", reviewNote: nextDraft.reviewNote, draftId: nextDraft.id, updatedAt: now() } : item)
+    }));
+    showToast("内容已退回，请修改草稿后重新审核。");
+    return;
+  }
+  const result = rejectJob(job, note);
   if (!result.job || result.blockers.length) {
     showToast(result.blockers[0] || "当前任务不能更新。");
     return;
   }
   store.update((current) => ({ ...current, jobs: current.jobs.map((item) => item.id === jobId ? result.job : item) }));
-  showToast(decision === "approve" ? "审核已批准，可以发布当前版本。" : "内容已退回审核队列。");
+  showToast("内容已退回，请修改草稿后重新审核。");
+}
+
+function saveDraft(jobId) {
+  const state = store.getState();
+  const job = state.jobs.find((item) => item.id === jobId);
+  const draft = state.drafts?.find((item) => item.id === job?.draftId);
+  if (!job || !draft) return;
+  const fields = Array.from(document.querySelectorAll("[data-draft-job-id]"));
+  const field = (predicate) => fields.find((element) => element.dataset.draftJobId === jobId && predicate(element));
+  const nextChapters = (draft.chapters || []).map((chapter) => ({
+    ...chapter,
+    title: field((element) => element.dataset.draftChapterId === chapter.id && element.dataset.draftSectionId === undefined && element.dataset.draftBlockIndex === undefined)?.value ?? chapter.title,
+    sections: (chapter.sections || []).map((section) => ({
+      ...section,
+      title: field((element) => element.dataset.draftChapterId === chapter.id && element.dataset.draftSectionId === section.id && element.dataset.draftBlockIndex === undefined)?.value ?? section.title,
+      blocks: (section.blocks || []).map((block, blockIndex) => {
+        const value = field((element) => element.dataset.draftChapterId === chapter.id && element.dataset.draftSectionId === section.id && element.dataset.draftBlockIndex === String(blockIndex))?.value;
+        if (value === undefined) return { ...block };
+        return Array.isArray(block.items) ? { ...block, items: value.split("\n").map((item) => item.trim()).filter(Boolean) } : { ...block, body: value };
+      })
+    }))
+  }));
+  const title = field((element) => element.dataset.draftTitle !== undefined)?.value ?? draft.title;
+  const description = field((element) => element.dataset.draftDescription !== undefined)?.value ?? draft.description;
+  const nextQuizzes = (draft.quizzes || []).map((quiz, quizIndex) => ({
+    ...quiz,
+    questions: (quiz.questions || []).map((question, questionIndex) => ({
+      ...question,
+      prompt: field((element) => element.dataset.draftQuizIndex === String(quizIndex) && element.dataset.draftQuestionIndex === String(questionIndex) && element.dataset.draftQuizPrompt !== undefined)?.value ?? question.prompt,
+      referenceAnswer: field((element) => element.dataset.draftQuizIndex === String(quizIndex) && element.dataset.draftQuestionIndex === String(questionIndex) && element.dataset.draftQuizReference !== undefined)?.value ?? question.referenceAnswer
+    }))
+  }));
+  const nextDraft = updateCourseDraft(draft, { title, description, chapters: nextChapters, quizzes: nextQuizzes });
+  store.update((current) => ({
+    ...current,
+    drafts: current.drafts.map((item) => item.id === draft.id ? nextDraft : item),
+    jobs: current.jobs.map((item) => item.id === jobId ? { ...item, draftId: nextDraft.id, status: "review", stage: "草稿调整已保存，等待审核", updatedAt: now() } : item)
+  }));
+  showToast(`草稿调整已保存（v${nextDraft.revision}）。`);
+}
+
+function moveDraftSection(jobId, chapterId, sectionId, direction) {
+  const state = store.getState();
+  const job = state.jobs.find((item) => item.id === jobId);
+  const draft = state.drafts?.find((item) => item.id === job?.draftId);
+  if (!draft) return;
+  const chapters = draft.chapters.map((chapter) => {
+    if (chapter.id !== chapterId) return chapter;
+    const sections = [...(chapter.sections || [])];
+    const index = sections.findIndex((section) => section.id === sectionId);
+    const nextIndex = direction === "up" ? index - 1 : index + 1;
+    if (index < 0 || nextIndex < 0 || nextIndex >= sections.length) return chapter;
+    const reordered = sections.map((section, sectionIndex) => {
+      if (sectionIndex === index) return sections[nextIndex];
+      if (sectionIndex === nextIndex) return sections[index];
+      return section;
+    });
+    return { ...chapter, sections: reordered };
+  });
+  const nextDraft = updateCourseDraft(draft, { chapters });
+  store.update((current) => ({
+    ...current,
+    drafts: current.drafts.map((item) => item.id === draft.id ? nextDraft : item),
+    jobs: current.jobs.map((item) => item.id === jobId ? { ...item, draftId: nextDraft.id, status: "review", stage: "草稿结构已调整，等待审核", updatedAt: now() } : item)
+  }));
+  showToast("课程结构已调整，请保存并重新检查。");
 }
 
 function archiveJob(jobId) {
@@ -597,19 +734,29 @@ function handleClick(event) {
     navigate(returnRoute);
     return;
   }
+  if (name === "select-source") { selectedJobId = action.dataset.sourceId; navigate("/admin"); return; }
   if (name === "select-job" || name === "review-job") { selectedJobId = action.dataset.jobId; navigate({ name: "review", jobId: action.dataset.jobId }); return; }
   if (name === "retry-job") {
+    const retryJob = store.getState().jobs.find((item) => item.id === action.dataset.jobId);
     selectedJobId = action.dataset.jobId;
+    retrySourceId = retryJob?.sourceId || null;
     const input = document.getElementById("upload-files");
     if (input) { input.value = ""; input.click(); }
     showToast("请重新选择 PDF 内容源。");
     return;
   }
+  if (name === "save-draft") { saveDraft(action.dataset.jobId); return; }
+  if (name === "move-draft-section") { moveDraftSection(action.dataset.draftJobId, action.dataset.draftChapterId, action.dataset.draftSectionId, action.dataset.direction); return; }
   if (name === "approve-job" || name === "reject-job") {
     updateJobWithDecision(action.dataset.jobId, name === "approve-job" ? "approve" : "reject", document.getElementById("review-note")?.value.trim());
     return;
   }
   if (name === "publish-job") { handlePublishJob(action.dataset.jobId); return; }
+  if (name === "open-library") {
+    if (action.dataset.courseId) store.update((state) => ({ ...state, selectedCourseId: action.dataset.courseId }));
+    navigate("/library");
+    return;
+  }
   if (name === "archive-job") { archiveJob(action.dataset.jobId); return; }
 }
 

@@ -1,5 +1,6 @@
 import { findCourse, findSection } from "../store.js";
 import { now } from "../ui/common.js";
+import { approveCourseDraft, toPublishCandidate, validateCourseDraft } from "./course-draft.js";
 
 const learnerHiddenStatuses = new Set(["draft", "processing", "review", "failed", "archived"]);
 
@@ -88,4 +89,42 @@ export function publishRelease(candidate, publisher = "learner-1", timestamp = n
 export function archiveRelease(release, timestamp = now()) {
   if (!release || release.status !== "published") return { release, blockers: ["只有已发布版本可以归档"] };
   return { release: { ...release, status: "archived", archivedAt: timestamp, updatedAt: timestamp }, blockers: [] };
+}
+
+export function canApproveDraft(draft) {
+  const blockers = [];
+  if (!draft) blockers.push("找不到课程草稿");
+  else if (draft.status !== "review") blockers.push("草稿当前不在待审核状态");
+  const check = validateCourseDraft(draft);
+  blockers.push(...check.blockers);
+  return { allowed: blockers.length === 0, blockers: Array.from(new Set(blockers)) };
+}
+
+export function approveDraft(draft, reviewNote = "", timestamp = now()) {
+  const check = canApproveDraft(draft);
+  if (!check.allowed) return { draft, blockers: check.blockers };
+  return approveCourseDraft(draft, reviewNote, timestamp);
+}
+
+export function canPublishDraft(draft) {
+  const blockers = [];
+  if (!draft) blockers.push("缺少发布候选");
+  else if (draft.status !== "approved") blockers.push("内容尚未批准");
+  const check = validateCourseDraft(draft);
+  blockers.push(...check.blockers);
+  return { allowed: blockers.length === 0, blockers: Array.from(new Set(blockers)) };
+}
+
+export function publishDraft(draft, publisher = "admin", timestamp = now()) {
+  const check = canPublishDraft(draft);
+  if (!check.allowed) return { release: null, blockers: check.blockers };
+  const candidate = toPublishCandidate(draft, timestamp).candidate;
+  const release = {
+    ...candidate,
+    status: "published",
+    publisher,
+    publishedAt: timestamp,
+    updatedAt: timestamp
+  };
+  return { release, blockers: [] };
 }
